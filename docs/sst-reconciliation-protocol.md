@@ -41,7 +41,7 @@ Each entry in the register conforms to the following YAML schema:
   resolution_date: null              # ISO 8601 date when status reached resolved or deferred
 ```
 
-All fields are required. `verdict`, `verdict_evidence`, and `resolution_date` MUST be `null` when `status` is `open` or `investigating`. They MUST be populated when `status` is `resolved`.
+All fields are required. `verdict`, `verdict_evidence`, and `resolution_date` MUST be `null` when `status` is `open` or `investigating`. `verdict` and `verdict_evidence` MUST be populated when `status` is `resolved`; they remain `null` for `deferred` records. `resolution_date` MUST be populated when `status` is `resolved` or `deferred`.
 
 ---
 
@@ -197,7 +197,13 @@ Each D-NN record transitions through the following lifecycle states:
                           ▼                ▼
                      ┌──────────┐     ┌──────────┐
                      │ resolved │     │ deferred │
-                     └──────────┘     └──────────┘
+                     └──────────┘     └────┬─────┘
+                                           │
+                              [re-enters in next pass]
+                                           │
+                         .─────────────────┘
+                         │
+                         └──> investigating
 ```
 
 A `deferred` record re-enters `investigating` in a subsequent reconciliation pass when the user or pipeline chooses to revisit it. `deferred` is a terminal state for the current pass only.
