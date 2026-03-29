@@ -106,15 +106,15 @@ candidate_entities:
     source: <source reference — provenance required>
 
 candidate_relationships:
-  - source: <source entity>
-    target: <target entity>
+  - from_entity: <source entity>
+    to_entity: <target entity>
     label: <relationship label>
     causal: <true|false|null>
     containment: <true|false|null>
     attributive: <true|false|null>
     symmetric: <true|false|null>
     ambiguity_notes: <interpretation notes if ambiguous>
-    source: <source reference — provenance required>
+    provenance: <source reference — provenance required>
 
 temporal_markers:
   - name: <marker name>
