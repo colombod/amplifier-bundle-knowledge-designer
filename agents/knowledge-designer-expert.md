@@ -42,8 +42,8 @@ meta:
     <commentary>
     Use knowledge-designer-expert to validate designs before implementation.
     </commentary>
-    </example>
-  model_role: [reasoning, research]
+    </example>  model_role: [reasoning, research, general]
+  tools: []
 ---
 
 # Knowledge Designer Expert

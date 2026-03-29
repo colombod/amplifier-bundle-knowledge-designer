@@ -32,6 +32,7 @@ meta:
     <commentary>Local sources first, Perplexity for coverage gaps, always structured output.</commentary>
     </example>
   model_role: [research, general]
+  tools: [tool-web, tool-filesystem, tool-search]
 ---
 
 # Domain Researcher

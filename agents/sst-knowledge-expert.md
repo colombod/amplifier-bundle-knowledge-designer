@@ -72,8 +72,8 @@ meta:
     <commentary>Model review requires the constraint matrix as a checklist.
     sst-knowledge-expert applies every rule systematically and reports
     pass/fail per rule, not a holistic judgment.</commentary>
-    </example>
-  model_role: [reasoning, research]
+    </example>  model_role: [reasoning, research, general]
+  tools: []
 ---
 
 # SST Knowledge Expert

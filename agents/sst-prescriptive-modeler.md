@@ -45,6 +45,7 @@ meta:
     concerns: the modeler never re-does the researcher's job.</commentary>
     </example>
   model_role: [reasoning, general]
+  tools: []
 ---
 
 # SST Prescriptive Modeler

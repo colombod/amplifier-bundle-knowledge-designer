@@ -48,8 +48,8 @@ meta:
     <commentary>Diagnostic analysis is a separate, independent pass — it never
     peeks at the prescriptive modeler's reasoning to preserve the integrity of
     the reconciler's comparison.</commentary>
-    </example>
-  model_role: [reasoning, research]
+    </example>  model_role: [reasoning, research, general]
+  tools: []
 ---
 
 # SST Diagnostic Analyzer

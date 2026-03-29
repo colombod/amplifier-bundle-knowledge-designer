@@ -27,6 +27,7 @@ meta:
     <commentary>Bulk source material with extraction intent → knowledge-extractor.</commentary>
     </example>
   model_role: [research, general]
+  tools: [tool-web, tool-filesystem, tool-search]
 ---
 
 # Knowledge Extractor

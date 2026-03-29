@@ -29,6 +29,7 @@ meta:
     <commentary>Taxonomy redesign → knowledge-architect.</commentary>
     </example>
   model_role: [reasoning, general]
+  tools: []
 ---
 
 # Knowledge Architect
