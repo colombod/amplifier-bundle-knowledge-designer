@@ -37,7 +37,7 @@ meta:
     </example>
 
     <example>
-    user: 'Investigation verdicts are ready for D-01 and D-02. Run Pass 2 of the
+    user: 'Investigation verdicts are ready for D-NN-001 and D-NN-002. Run Pass 2 of the
     reconciler to produce the final unified SST graph.'
     assistant: 'I will use sst-reconciler for Pass 2. It will receive the convergence
     DOT, D-NN register, and investigation verdicts, apply the resolved verdicts to
@@ -64,7 +64,7 @@ merges. Do not blend the two passes in a single invocation.
 
 ## Context
 
-@knowledge-designer:context/sst-reconciliation-protocol.md
+@knowledge-designer:docs/sst-reconciliation-protocol.md
 @knowledge-designer:context/sst-type-system-reference.md
 @knowledge-designer:context/sst-design-principles.md
 @knowledge-designer:context/sst-dot-rendering-guide.md

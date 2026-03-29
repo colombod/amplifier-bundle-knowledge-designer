@@ -66,9 +66,9 @@ check "Description mentions D-NN register" \
 check "Has at least one <example> block" \
   "grep -q '<example>' '$FILE'"
 
-# 11. Context loads sst-reconciliation-protocol
-check "Context loads sst-reconciliation-protocol" \
-  "grep -q 'sst-reconciliation-protocol' '$FILE'"
+# 11. Context loads sst-reconciliation-protocol from docs/ (not context/)
+check "Context loads sst-reconciliation-protocol from docs/" \
+  "grep -q 'docs/sst-reconciliation-protocol' '$FILE'"
 
 # 12. Context loads sst-type-system-reference
 check "Context loads sst-type-system-reference" \
