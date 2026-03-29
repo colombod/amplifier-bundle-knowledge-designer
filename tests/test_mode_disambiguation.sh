@@ -5,7 +5,7 @@
 # Convention: All condition evaluations go through the check() helper, which
 # uses `if eval ...; then` to guard non-zero exits. set -euo pipefail is safe
 # here because any command run OUTSIDE check() will correctly abort the script
-# on unexpected failure. Do NOT add bare eval/subshell calls outside check().\
+# on unexpected failure. Do NOT add bare eval/subshell calls outside check().
 
 set -euo pipefail
 PASS=0
@@ -39,7 +39,7 @@ check "Mode name 'disambiguation' present" \
   "grep -qi 'disambiguation' '$FILE'"
 
 check "Conflict Resolution phase referenced" \
-  "grep -qi 'conflict.*resolution\|conflict.resolution' '$FILE'"
+  "grep -qi 'conflict.*resolution' '$FILE'"
 
 # 4. Activation condition — D-NN divergences
 check "Activated when D-NN divergences exist in register" \
