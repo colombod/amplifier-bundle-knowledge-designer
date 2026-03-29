@@ -72,16 +72,16 @@ Spacetime role: **Gradient / Direction** — "this then that."
 | `enables` | Source event creates the conditions required for the target event | Successful auth enables next action |
 | `precedes` | Source event happens before target event with no direct causal link implied | Step A precedes Step B in a workflow |
 | `triggers` | Source event activates the target event via a conditional or reactive mechanism | Threshold crossing triggers alert |
-| `produces` | Source event generates the target event as its output | Processing step produces result event |
-| `depends_on` | Target event requires source event to have completed first | Deployment depends on tests passing |
+| `produces` | Source event generates the target event as its output (causal output — for containment of produced artifacts, see CONTAINS:`produced`) | Processing step produces result event |
+| `depends_on` | Target event requires source event to have completed first. **Edge direction: dependency → dependent** (e.g., `tests_passing → deployment`). The label reads from the target's perspective: the target depends on the source, not the reverse. | `tests_passing → deployment` (deployment depends on tests) |
 | `follows` | Target event happens after source event (reverse of precedes) | Recovery step follows failure event |
-| `caused` | Past-tense causal link: source event decided to invoke target (Amplifier-specific) | `llm_call` → `tool_call` via LLM decision |
+| `caused` | Past-tense causal link: source event decided to invoke target (Amplifier-specific; prefer `causes` for generic causal links) | `llm_call` → `tool_call` via LLM decision |
 | `followed_by` | Generic temporal sequence: source event is immediately followed by target in the same scope | Any event → next event on the temporal spine |
 | `spawned` | Delegation: a tool call event in a parent session created a child session | `tool_call:parent` → `session:child` |
 | `returned` | Delegation: child session completed and control returned to parent tool call | `session:child` → `tool_call:parent` |
 | `forked` | Session fork (not delegation): parent session branched into a child session | `session:parent` → `session:child` via `session:fork` |
 | `resumed` | Session was resumed after a prior end (self-loop on the same session node) | `session:a1b2` → `session:a1b2` on resume |
-| `triggered` | Approval gate resolved positively, allowing the next tool call to proceed | `approval_gate` → `tool_call` after grant |
+| `triggered` | Approval gate resolved positively, allowing the next tool call to proceed (for approval gates only — for reactive mechanisms, see `triggers`) | `approval_gate` → `tool_call` after grant |
 | `blocked` | Approval gate denied, preventing the target tool call from executing | `approval_gate` → `tool_call` after denial |
 | `retried` | LLM call was retried by the provider after a transient failure | `llm_call:n` → `llm_call:n+1` via `provider:retry` |
 | `continued` | LLM response was incomplete; a follow-up call continued it | `llm_call:n` → `llm_call:n+1` via `provider:incomplete_continuation` |
@@ -120,7 +120,7 @@ Spacetime role: **Aggregate / Membership** — "this is inside that."
 | `has_recipe` | Session contains a recipe execution | `session` → `recipe_run` |
 | `has_step` | Recipe run contains a recipe step | `recipe_run` → `recipe_step` |
 | `consumed` | Tool call event encompasses an artifact as consumed input (read) | `tool_call` → `artifact:/path/to/file` via `artifact:read` |
-| `produced` | Tool call event encompasses an artifact as produced output (write) | `tool_call` → `artifact:/path/to/file` via `artifact:write` |
+| `produced` | Tool call event encompasses an artifact as produced output (write) (containment only — for causal output events, see LEADS_TO:`produces`) | `tool_call` → `artifact:/path/to/file` via `artifact:write` |
 
 ---
 
@@ -181,8 +181,8 @@ When adding a semantic label to an edge, follow these steps in order:
 5. **Never leave an edge without a label.** An edge without a `semantic_label` is
    incomplete. Every committed edge must carry both `edge_type` and `data.semantic`.
 
-6. **Document new labels.** If you coin a new label, add it to this vocabulary file and
-   include its definition, a use-when condition, and an example.
+6. **Document new labels.** If you coin a new label, follow the **Extension Protocol** below
+   to add it to this vocabulary file with a definition, use-when condition, and example.
 
 ---
 
@@ -221,7 +221,7 @@ When no existing semantic label fits and you need to coin a new one:
 2. Check that no existing label covers the same meaning (avoid synonymous labels).
 3. Write a one-sentence definition, a use-when condition, and an example.
 4. Add the row to the appropriate section table in this file.
-5. Open a pull request or note in the team's vocabulary changelog.
+5. Open a pull request to add the new row to this vocabulary file.
 
 ---
 
