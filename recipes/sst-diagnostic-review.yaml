@@ -1,0 +1,166 @@
+# =============================================================================
+# SST Diagnostic Review — Review Existing Knowledge Structures
+# =============================================================================
+#
+# Two-step pipeline that applies the SST diagnostic lens to existing knowledge
+# structures, then validates findings and assigns formal D-NN identifiers.
+#
+# Requires agents (knowledge-designer bundle):
+#   - knowledge-designer:sst-diagnostic-analyzer
+#   - knowledge-designer:sst-knowledge-expert
+#
+# Usage:
+#   amplifier run "execute sst-diagnostic-review.yaml with existing_structure='...'"
+#
+#   With domain context:
+#   amplifier run "execute sst-diagnostic-review.yaml with existing_structure='...' domain_context='supply chain logistics'"
+#
+# Context variables:
+#   - existing_structure (required): The knowledge structure(s) to review
+#   - domain_context (optional): Additional domain context to aid analysis
+#
+# Typical runtime: 10-20 minutes
+#
+# =============================================================================
+# CHANGELOG
+# =============================================================================
+#
+# v1.0.0 (2026-03-29):
+#   - Initial recipe implementation
+#   - Two-step pipeline: diagnostic analysis + expert validation
+#   - Produces constraint violations, misclassifications, and formal D-NN register
+#
+# =============================================================================
+
+name: "sst-diagnostic-review"
+description: "Diagnostic review of existing knowledge structures using SST lens with expert validation and formal D-NN assignment"
+version: "1.0.0"
+tags: ["sst", "diagnostic", "review", "knowledge-structure", "validation"]
+
+context:
+  existing_structure: ""     # Required: the knowledge structure(s) to review
+  domain_context: ""         # Optional: additional domain context
+
+steps:
+  # ---------------------------------------------------------------------------
+  # Step 1: SST Diagnostic Analysis
+  # Applies the diagnostic lens to find structural problems.
+  # ---------------------------------------------------------------------------
+  - id: "diagnostic-analysis"
+    agent: "knowledge-designer:sst-diagnostic-analyzer"
+    prompt: |
+      Perform a comprehensive SST diagnostic analysis of the following existing
+      knowledge structure.
+
+      Existing Structure:
+      {{existing_structure}}
+
+      Domain Context (if provided): {{domain_context}}
+
+      Apply the full SST diagnostic lens to identify:
+
+      1. "constraint_violations": SST constraints that the structure violates.
+         For each violation, specify:
+         - Which SST principle or constraint is violated
+         - Where in the structure the violation occurs
+         - Severity (critical/high/medium/low)
+         - Evidence supporting the violation finding
+
+      2. "misclassifications": Entities that appear to be incorrectly classified
+         by SST standards. For each:
+         - The entity in question
+         - Its current classification
+         - The likely correct SST classification
+         - Reasoning for the reclassification
+
+      3. "variety_imbalances": Where Ashby's Law of Requisite Variety is not met.
+         For each imbalance:
+         - The system level affected
+         - Nature of the variety mismatch
+         - Likely consequences
+
+      4. "regulatory_gaps": Missing or dysfunctional regulatory mechanisms.
+
+      5. "dnn_candidates": Preliminary D-NN (Divergence-Needs-Negotiation)
+         candidates — areas where the existing structure conflicts with what
+         SST theory prescribes and negotiation is needed.
+         For each candidate:
+         - A brief label
+         - The existing view vs. the SST-prescribed view
+         - Suggested severity (high/medium/low)
+
+      Return ONLY the structured JSON analysis document.
+    output: "diagnostic_findings"
+    parse_json: true
+    timeout: 900
+
+  # ---------------------------------------------------------------------------
+  # Step 2: Expert Validation + Formal D-NN Assignment
+  # Validates findings and produces the final review report.
+  # ---------------------------------------------------------------------------
+  - id: "expert-validation"
+    agent: "knowledge-designer:sst-knowledge-expert"
+    prompt: |
+      Review and validate the following SST diagnostic findings, then produce
+      a formal review report with assigned D-NN identifiers.
+
+      Diagnostic Findings:
+      {{diagnostic_findings}}
+
+      Existing Structure (for reference):
+      {{existing_structure}}
+
+      Domain Context: {{domain_context}}
+
+      Your tasks:
+
+      1. VALIDATE each finding:
+         - Confirm or challenge each constraint violation
+         - Verify misclassification reasoning
+         - Check variety imbalance assessments
+         - Assess regulatory gap identifications
+         For each finding, assign a validation status:
+         "confirmed", "challenged", or "needs-more-evidence"
+
+      2. ASSIGN formal D-NN identifiers:
+         - Review the D-NN candidates from the diagnostic analysis
+         - Add any new D-NNs you identify during validation
+         - Remove any that are not genuine divergences
+         - Assign sequential IDs: D-NN-001, D-NN-002, etc.
+         - Set final severity for each
+
+      3. PRODUCE the final review report as JSON with:
+
+      "validated_findings": {
+        "constraint_violations": [...with validation_status added],
+        "misclassifications": [...with validation_status added],
+        "variety_imbalances": [...with validation_status added],
+        "regulatory_gaps": [...with validation_status added]
+      }
+
+      "dnn_register": Formal D-NN register as a JSON array:
+        [{
+          "id": "D-NN-001",
+          "label": "brief description",
+          "existing_view": "what the current structure says",
+          "sst_prescribed_view": "what SST theory requires",
+          "severity": "high" | "medium" | "low",
+          "validation_status": "confirmed" | "needs-investigation",
+          "recommended_action": "brief recommendation"
+        }]
+
+      "executive_summary": A concise narrative summary of the review findings,
+        key risks, and recommended next steps.
+
+      "statistics": {
+        "total_violations": N,
+        "confirmed_violations": N,
+        "total_dnns": N,
+        "high_severity_dnns": N,
+        "recommendation": "proceed-to-full-pipeline" | "minor-adjustments" | "fundamental-restructuring"
+      }
+
+      Return ONLY the JSON review report.
+    output: "final_output"
+    parse_json: true
+    timeout: 900

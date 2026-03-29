@@ -1,0 +1,303 @@
+# =============================================================================
+# SST Full Pipeline — Parallax-style SST Domain Modeling
+# =============================================================================
+#
+# Full five-stage pipeline: research → dual-lens analysis → reconciliation
+# → constraint investigation → final unified model.
+#
+# Requires agents (knowledge-designer bundle):
+#   - knowledge-designer:domain-researcher
+#   - knowledge-designer:sst-prescriptive-modeler
+#   - knowledge-designer:sst-diagnostic-analyzer
+#   - knowledge-designer:sst-reconciler
+#   - knowledge-designer:sst-constraint-investigator
+#
+# Usage:
+#   amplifier run "execute sst-full-pipeline.yaml with domain_topic='supply chain logistics'"
+#
+#   With existing structures:
+#   amplifier run "execute sst-full-pipeline.yaml with domain_topic='supply chain logistics' existing_structures='...'"
+#
+# Context variables:
+#   - domain_topic (required): The domain to model using SST
+#   - existing_structures (optional): Existing knowledge structures for diagnostic analysis
+#
+# Typical runtime: 30-60 minutes (depends on domain complexity and D-NN count)
+#
+# Design notes:
+#   - Stage 2 runs prescriptive + diagnostic as SEQUENTIAL steps within one stage.
+#     True parallel execution of different agents is not natively supported in the
+#     recipe schema. Both steps receive Stage 1 output independently (no context
+#     sharing between them). If wall-clock parallelism is critical, extract each
+#     into a sub-recipe and use foreach+parallel over a dispatch list.
+#   - The approval gate after Stage 3 lets the user review the D-NN divergence
+#     register and select which divergences to investigate. Approve with a JSON
+#     array of D-NN IDs (e.g. ["D-NN-001","D-NN-003"]) or "all".
+#
+# =============================================================================
+# CHANGELOG
+# =============================================================================
+#
+# v1.0.0 (2026-03-29):
+#   - Initial recipe implementation
+#   - Five-stage pipeline: research, dual-lens, reconcile, investigate, finalize
+#   - Approval gate between initial reconciliation and constraint investigation
+#   - Foreach loop over approved D-NN divergences
+#
+# =============================================================================
+
+name: "sst-full-pipeline"
+description: "Full Parallax-style SST domain modeling pipeline with research, dual-lens analysis, reconciliation, approval-gated constraint investigation, and final unified model"
+version: "1.0.0"
+tags: ["sst", "domain-modeling", "parallax", "knowledge-design", "staged"]
+
+context:
+  domain_topic: ""            # Required: domain topic to model
+  existing_structures: ""     # Optional: existing knowledge structures for diagnostic lens
+  _approval_message: "all"    # Runtime: set by approval gate (user's D-NN selection)
+
+stages:
+  # ---------------------------------------------------------------------------
+  # Stage 1: Domain Research
+  # ---------------------------------------------------------------------------
+  - name: "research"
+    steps:
+      - id: "deep-research"
+        agent: "knowledge-designer:domain-researcher"
+        prompt: |
+          Perform deep research on the following domain topic:
+
+          Domain Topic: {{domain_topic}}
+
+          Produce structured observations as a JSON document containing:
+          - "entities": key entities discovered with descriptions
+          - "relationships": relationships between entities
+          - "patterns": structural patterns observed
+          - "boundaries": domain boundaries and interfaces
+          - "evidence": source citations and supporting evidence
+
+          Return ONLY the JSON observations document.
+        output: "research_observations"
+        parse_json: true
+        timeout: 900
+
+  # ---------------------------------------------------------------------------
+  # Stage 2: Dual-Lens Analysis
+  # ---------------------------------------------------------------------------
+  # NOTE: These two agents run SEQUENTIALLY within this stage. Both receive
+  # Stage 1 output but operate independently — neither sees the other's output.
+  # For true wall-clock parallelism, extract each into a sub-recipe and use
+  # foreach with parallel: true over a dispatch list.
+  # ---------------------------------------------------------------------------
+  - name: "dual-lens-analysis"
+    steps:
+      - id: "prescriptive-modeling"
+        agent: "knowledge-designer:sst-prescriptive-modeler"
+        prompt: |
+          Using the research observations below, classify all discovered entities
+          into SST types from scratch (fresh classification, no prior model).
+
+          Research Observations:
+          {{research_observations}}
+
+          Domain Topic: {{domain_topic}}
+
+          Produce a prescriptive SST model as JSON with:
+          - "entity_classifications": each entity with its SST type assignment
+            (System, Sub-system, Component, Element, Environment)
+          - "vsm_structure": Viable System Model recursive structure
+          - "system_boundaries": system-environment boundary definitions
+          - "variety_assessments": requisite variety analysis per system level
+          - "regulatory_mechanisms": identified regulatory/control mechanisms
+
+          Return ONLY the structured JSON model.
+        output: "prescriptive_model"
+        parse_json: true
+        timeout: 900
+
+      - id: "diagnostic-analysis"
+        agent: "knowledge-designer:sst-diagnostic-analyzer"
+        prompt: |
+          Apply the SST diagnostic lens to find structural problems in the
+          researched domain. Focus on what is WRONG or MISSING in existing
+          structures, not what the ideal model should be.
+
+          Research Observations:
+          {{research_observations}}
+
+          Domain Topic: {{domain_topic}}
+          Existing Structures (if provided): {{existing_structures}}
+
+          Produce a diagnostic analysis as JSON with:
+          - "constraint_violations": SST constraints that are violated
+          - "misclassifications": entities likely misclassified in existing structures
+          - "variety_imbalances": where requisite variety is not met
+          - "regulatory_gaps": missing or broken regulatory mechanisms
+          - "dnn_candidates": preliminary D-NN (Divergence-Needs-Negotiation) candidates
+
+          Return ONLY the structured JSON analysis.
+        output: "diagnostic_analysis"
+        parse_json: true
+        timeout: 900
+
+  # ---------------------------------------------------------------------------
+  # Stage 3: Initial Reconciliation + Approval Gate
+  # ---------------------------------------------------------------------------
+  - name: "initial-reconciliation"
+    steps:
+      - id: "reconcile-pass-1"
+        agent: "knowledge-designer:sst-reconciler"
+        prompt: |
+          Reconcile the prescriptive model and diagnostic analysis into a
+          convergence graph and a formal divergence register.
+
+          Prescriptive Model:
+          {{prescriptive_model}}
+
+          Diagnostic Analysis:
+          {{diagnostic_analysis}}
+
+          Domain Topic: {{domain_topic}}
+
+          Produce a JSON object with exactly two keys:
+
+          "convergence_dot": A DOT-format graph string showing where both lenses
+          agree on entity types, relationships, and structural placement.
+
+          "divergence_register": A JSON array where each entry is a D-NN record:
+            {
+              "id": "D-NN-001",
+              "entity": "entity or relationship in question",
+              "prescriptive_view": "what the prescriptive model concludes",
+              "diagnostic_view": "what the diagnostic analysis concludes",
+              "severity": "high" | "medium" | "low",
+              "evidence_summary": "brief evidence from both sides"
+            }
+
+          Return ONLY the JSON object with "convergence_dot" and "divergence_register".
+        output: "reconciliation_pass_1"
+        parse_json: true
+        timeout: 900
+    approval:
+      required: true
+      prompt: |
+        === INITIAL RECONCILIATION COMPLETE ===
+
+        The convergence DOT graph and D-NN divergence register have been produced.
+
+        Review the D-NN divergence register and decide which divergences to
+        investigate in depth via constraint investigation.
+
+        To approve, include your selection as the approval message:
+          - A JSON array of D-NN IDs: ["D-NN-001", "D-NN-003", "D-NN-005"]
+          - Or the word "all" to investigate every divergence
+
+        Approve to proceed with constraint investigation.
+        Deny to stop the pipeline here.
+      timeout: 0
+      default: "deny"
+
+  # ---------------------------------------------------------------------------
+  # Stage 4: Constraint Investigation (foreach over approved D-NNs)
+  # ---------------------------------------------------------------------------
+  - name: "constraint-investigation"
+    steps:
+      - id: "select-divergences"
+        agent: "knowledge-designer:sst-reconciler"
+        prompt: |
+          Filter the divergence register based on the user's approval selection.
+
+          Full Divergence Register:
+          {{reconciliation_pass_1.divergence_register}}
+
+          User Selection: {{_approval_message}}
+
+          Rules:
+          - If the selection is "all" or empty, return the ENTIRE divergence register
+          - If the selection is a JSON array of D-NN IDs (e.g. ["D-NN-001"]),
+            return ONLY the entries whose "id" matches one of those IDs
+          - If the selection is a comma-separated list, parse and match similarly
+
+          Return ONLY a JSON array of the selected D-NN records. No commentary.
+        output: "approved_divergences"
+        parse_json: true
+        timeout: 300
+
+      - id: "investigate-each-divergence"
+        foreach: "{{approved_divergences}}"
+        as: "divergence"
+        agent: "knowledge-designer:sst-constraint-investigator"
+        prompt: |
+          Investigate this D-NN divergence in depth.
+
+          D-NN Record:
+          {{divergence}}
+
+          Evidence from Prescriptive Model:
+          {{prescriptive_model}}
+
+          Evidence from Diagnostic Analysis:
+          {{diagnostic_analysis}}
+
+          Domain Topic: {{domain_topic}}
+
+          Conduct a thorough constraint investigation:
+          1. Root cause of the divergence
+          2. Which lens (prescriptive or diagnostic) is more accurate and why
+          3. Recommended resolution with justification
+          4. Confidence level (high/medium/low) in the verdict
+          5. Impact on the overall SST model if this resolution is adopted
+
+          Return a JSON verdict object with keys:
+          "dnn_id", "root_cause", "preferred_lens", "resolution",
+          "confidence", "impact_assessment"
+        collect: "investigation_verdicts"
+        parse_json: true
+        timeout: 600
+        max_iterations: 50
+
+  # ---------------------------------------------------------------------------
+  # Stage 5: Final Reconciliation
+  # ---------------------------------------------------------------------------
+  - name: "final-reconciliation"
+    steps:
+      - id: "reconcile-pass-2"
+        agent: "knowledge-designer:sst-reconciler"
+        prompt: |
+          Perform final reconciliation incorporating all investigation verdicts
+          to produce the unified SST model.
+
+          Initial Convergence DOT:
+          {{reconciliation_pass_1.convergence_dot}}
+
+          Investigation Verdicts:
+          {{investigation_verdicts}}
+
+          Prescriptive Model:
+          {{prescriptive_model}}
+
+          Diagnostic Analysis:
+          {{diagnostic_analysis}}
+
+          Domain Topic: {{domain_topic}}
+
+          Produce the final output as a JSON object with:
+
+          "unified_model": The complete, unified SST model with all entity
+          classifications resolved based on investigation verdicts.
+
+          "verified_dot": Updated DOT graph incorporating all resolutions.
+          Nodes should reflect final SST types. Edges should show verified
+          relationships. Annotate formerly-divergent elements.
+
+          "resolution_log": Array of objects summarizing each D-NN resolution:
+          { "dnn_id", "resolution", "confidence", "impact" }
+
+          "unresolved": Array of any remaining unresolved divergences (if any).
+
+          "confidence_assessment": Overall model confidence narrative.
+
+          Return ONLY the JSON object.
+        output: "final_output"
+        parse_json: true
+        timeout: 900

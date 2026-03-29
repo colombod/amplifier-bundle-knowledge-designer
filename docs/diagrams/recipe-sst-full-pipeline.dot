@@ -1,0 +1,148 @@
+digraph recipe_sst_full_pipeline {
+    // Graph attributes
+    label="SST Recipe Workflows — Full Pipeline + Variants";
+    labelloc=t;
+    fontname="Helvetica";
+    fontsize=16;
+    rankdir=LR;
+    compound=true;
+    splines=ortho;
+    nodesep=0.6;
+    ranksep=0.8;
+    newrank=true;
+
+    // Global defaults
+    node [fontname="Helvetica", fontsize=10, style=filled, shape=box];
+    edge [fontname="Helvetica", fontsize=9];
+
+    // ═════════════════════════════════════════════════════════════
+    // Full Pipeline Recipe
+    // ═════════════════════════════════════════════════════════════
+    subgraph cluster_full_pipeline {
+        label="Recipe: sst-full-pipeline";
+        style=filled;
+        color="#1565C0";
+        fillcolor="#E3F2FD";
+        fontname="Helvetica";
+        fontsize=13;
+
+        r_start [shape=circle, width=0.3, label="", fillcolor="#424242"];
+
+        r_research [label="Stage 1\ndomain-researcher\ndomain-exploration mode",
+                    fillcolor="#BBDEFB"];
+
+        r_prescriptive [label="Stage 2a\nsst-prescriptive-modeler\nsst-modeling mode",
+                        fillcolor="#FFF59D"];
+
+        r_diagnostic [label="Stage 2b\nsst-diagnostic-analyzer\nsst-modeling mode",
+                      fillcolor="#FFF59D"];
+
+        { rank=same; r_prescriptive; r_diagnostic; }
+
+        r_reconcile1 [label="Stage 3\nsst-reconciler (pass 1)\ndisambiguation mode",
+                      fillcolor="#C8E6C9"];
+
+        r_gate [shape=diamond, label="APPROVAL\nGATE\n(review D-NNs)",
+                fillcolor="#FFE082"];
+
+        r_investigate [label="Stage 4\nsst-constraint-investigator\n(foreach D-NN)\ndisambiguation mode",
+                       fillcolor="#C8E6C9"];
+
+        r_reconcile2 [label="Stage 5\nsst-reconciler (pass 2)\nvalidation mode",
+                      fillcolor="#C8E6C9"];
+
+        r_end [shape=ellipse, label="Final unified\nSST model +\nverified DOT",
+               fillcolor="#A5D6A7"];
+
+        // Edges within full pipeline
+        r_start       -> r_research     [label="begin"];
+        r_research    -> r_prescriptive [label="structured\nobservations"];
+        r_research    -> r_diagnostic   [label="structured\nobservations"];
+        r_prescriptive -> r_reconcile1  [label="SST DOT"];
+        r_diagnostic   -> r_reconcile1  [label="diagnostic DOT"];
+        r_reconcile1  -> r_gate         [label="D-NN register"];
+        r_gate        -> r_investigate  [label="approved D-NNs", style=dashed];
+        r_gate        -> r_reconcile2   [label="if no D-NNs\n(skip stage 4)",
+                                         style=dashed, color="#9E9E9E"];
+        r_investigate -> r_reconcile2   [label="verdicts"];
+        r_reconcile2  -> r_end          [label="emit"];
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    // Quick-Sketch Recipe (simple variant)
+    // ═════════════════════════════════════════════════════════════
+    subgraph cluster_quick_sketch {
+        label="Recipe: sst-quick-sketch";
+        style=filled;
+        color="#9E9E9E";
+        fillcolor="#FAFAFA";
+        fontname="Helvetica";
+        fontsize=12;
+
+        qs_research [label="domain-researcher\n(optional)",
+                     fillcolor="#BBDEFB", style="filled,rounded,dashed"];
+
+        qs_model [label="sst-prescriptive-modeler",
+                  fillcolor="#FFF59D"];
+
+        qs_out [shape=ellipse, label="Draft SST\nmodel",
+                fillcolor="#FFF9C4"];
+
+        qs_research -> qs_model [style=dashed, label="if run_research\n= true"];
+        qs_model    -> qs_out   [label="emit"];
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    // Diagnostic Review Recipe (simple variant)
+    // ═════════════════════════════════════════════════════════════
+    subgraph cluster_diagnostic_review {
+        label="Recipe: sst-diagnostic-review";
+        style=filled;
+        color="#9E9E9E";
+        fillcolor="#FAFAFA";
+        fontname="Helvetica";
+        fontsize=12;
+
+        dr_analyze [label="sst-diagnostic-analyzer",
+                    fillcolor="#FFF59D"];
+
+        dr_expert [label="sst-knowledge-expert",
+                   fillcolor="#FFCC80"];
+
+        dr_out [shape=ellipse, label="Review\nreport",
+                fillcolor="#FFE0B2"];
+
+        dr_analyze -> dr_expert [label="findings +\nD-NN candidates"];
+        dr_expert  -> dr_out    [label="emit"];
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    // Legend
+    // ═════════════════════════════════════════════════════════════
+    subgraph cluster_legend {
+        label="Legend";
+        style=solid;
+        color=black;
+        fillcolor=white;
+        fontname="Helvetica";
+        fontsize=11;
+
+        node [fontsize=10, fontname="Helvetica"];
+        edge [fontsize=9, fontname="Helvetica"];
+
+        _leg_research  [shape=box,     label="Research\n(blue)", fillcolor="#BBDEFB"];
+        _leg_modeling  [shape=box,     label="SST Modeling\n(yellow — parallel)", fillcolor="#FFF59D"];
+        _leg_reconcile [shape=box,     label="Reconciliation\n(green)", fillcolor="#C8E6C9"];
+        _leg_oracle    [shape=box,     label="Oracle / Expert\n(orange)", fillcolor="#FFCC80"];
+        _leg_gate      [shape=diamond, label="Approval Gate", fillcolor="#FFE082"];
+
+        { rank=same; _leg_research; _leg_modeling; _leg_reconcile; _leg_oracle; _leg_gate; }
+
+        _le1 [shape=point, width=0.01, label=""];
+        _le2 [shape=point, width=0.01, label=""];
+        _le3 [shape=point, width=0.01, label=""];
+        _le4 [shape=point, width=0.01, label=""];
+        _le1 -> _le2 [style=solid,  label="data flow"];
+        _le3 -> _le4 [style=dashed, label="conditional flow"];
+    }
+}

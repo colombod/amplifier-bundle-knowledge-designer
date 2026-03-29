@@ -1,0 +1,51 @@
+bundle:
+  name: knowledge-designer-behavior
+  version: 0.1.0
+  description: Adds knowledge extraction, design, and AI-assisted structuring agents with interactive pipeline modes
+
+# Must include modes behavior for namespace resolution and mode tool availability
+includes:
+  - bundle: git+https://github.com/microsoft/amplifier-bundle-modes@main#subdirectory=behaviors/modes.yaml
+
+# Mode hook — discovers knowledge-designer modes from the modes/ directory
+hooks:
+  - module: hooks-mode
+    source: git+https://github.com/microsoft/amplifier-bundle-modes@main#subdirectory=modules/hooks-mode
+    config:
+      search_paths:
+        - "@knowledge-designer:modes"
+
+# Mode tool — provides the mode() tool and /mode commands
+tools:
+  - module: tool-mode
+    source: git+https://github.com/microsoft/amplifier-bundle-modes@main#subdirectory=modules/tool-mode
+    config:
+      gate_policy: "warn"
+
+agents:
+  include:
+    # Original generic knowledge design agents
+    - knowledge-designer:knowledge-extractor
+    - knowledge-designer:knowledge-architect
+    - knowledge-designer:knowledge-designer-expert
+    # Domain research agent (Tier 1)
+    - knowledge-designer:domain-researcher
+    # Domain discovery agents (interactive pre-pipeline)
+    - knowledge-designer:domain-discoverer
+    - knowledge-designer:domain-scribe
+    # SST modeling agents (Tier 2 — parallel)
+    - knowledge-designer:sst-prescriptive-modeler
+    - knowledge-designer:sst-diagnostic-analyzer
+    # SST reconciliation agents (Tier 3)
+    - knowledge-designer:sst-reconciler
+    - knowledge-designer:sst-constraint-investigator
+    # SST expert context sink (Tier 4)
+    - knowledge-designer:sst-knowledge-expert
+
+context:
+  include:
+    # Thin awareness pointers only — heavy docs live in expert agents (context sink pattern)
+    - knowledge-designer:context/knowledge-designer-awareness.md
+    - knowledge-designer:context/sst-awareness.md
+    # Mode system instructions — loaded from modes bundle
+    - modes:context/modes-instructions.md

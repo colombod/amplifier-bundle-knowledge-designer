@@ -1,0 +1,164 @@
+digraph sst_pipeline_architecture {
+    // Graph attributes
+    label="SST Pipeline Architecture — 4-Tier Agent Organization";
+    labelloc=t;
+    fontname="Helvetica";
+    fontsize=16;
+    rankdir=TB;
+    compound=true;
+    splines=ortho;
+    nodesep=0.8;
+    ranksep=1.0;
+    newrank=true;
+
+    // Global defaults
+    node [fontname="Helvetica", fontsize=11, style=filled, shape=box];
+    edge [fontname="Helvetica", fontsize=9];
+
+    // ─── Input ───────────────────────────────────────────────────
+    user_input [shape=ellipse, label="Domain Topic", fillcolor="#E8F0FE"];
+
+    // ─── Tier 1: Research ────────────────────────────────────────
+    subgraph cluster_tier1 {
+        label="Tier 1 — Research";
+        style=filled;
+        color="#90CAF9";
+        fillcolor="#E3F2FD";
+        fontname="Helvetica";
+        fontsize=12;
+
+        domain_researcher [label="domain-researcher\n(Tier 1 — Research)", fillcolor="#BBDEFB"];
+        note_t1 [shape=note, label="mode: domain-exploration", fillcolor="#E3F2FD", fontsize=9, color="#90CAF9"];
+    }
+
+    // ─── Tier 2: Parallel Modeling ───────────────────────────────
+    subgraph cluster_tier2 {
+        label="Tier 2 — Parallel Modeling (no context sharing)";
+        style=filled;
+        color="#FBC02D";
+        fillcolor="#FFF9C4";
+        fontname="Helvetica";
+        fontsize=12;
+
+        prescriptive [label="sst-prescriptive-modeler\n(fresh classification)", fillcolor="#FFF59D"];
+        diagnostic   [label="sst-diagnostic-analyzer\n(SST lens on existing)", fillcolor="#FFF59D"];
+        note_t2 [shape=note, label="mode: sst-modeling\n(no context sharing\nbetween agents)", fillcolor="#FFF9C4", fontsize=9, color="#FBC02D"];
+
+        { rank=same; prescriptive; diagnostic; }
+    }
+
+    // ─── Tier 3: Reconciliation ──────────────────────────────────
+    subgraph cluster_tier3 {
+        label="Tier 3 — Reconciliation";
+        style=filled;
+        color="#81C784";
+        fillcolor="#E8F5E9";
+        fontname="Helvetica";
+        fontsize=12;
+
+        reconciler    [label="sst-reconciler\n(pass 1 + pass 2)", fillcolor="#C8E6C9"];
+        approval      [shape=diamond, label="APPROVAL\nGATE", fillcolor="#FFE082"];
+        investigator  [label="sst-constraint-investigator\n(foreach D-NN)", fillcolor="#C8E6C9"];
+        note_t3 [shape=note, label="modes: disambiguation (pass 1)\nvalidation (pass 2)", fillcolor="#E8F5E9", fontsize=9, color="#81C784"];
+    }
+
+    // ─── Tier 4: Expert Oracle ───────────────────────────────────
+    subgraph cluster_tier4 {
+        label="Tier 4 — Expert Oracle (context sink)";
+        style=filled;
+        color="#FFB74D";
+        fillcolor="#FFF3E0";
+        fontname="Helvetica";
+        fontsize=12;
+
+        expert [label="sst-knowledge-expert\n(loads all 5 docs)", fillcolor="#FFCC80"];
+    }
+
+    // ─── Generic Agents ──────────────────────────────────────────
+    subgraph cluster_generic {
+        label="Generic Knowledge Design";
+        style=filled;
+        color="#BDBDBD";
+        fillcolor="#F5F5F5";
+        fontname="Helvetica";
+        fontsize=12;
+
+        extractor       [label="knowledge-extractor", fillcolor="#EEEEEE"];
+        architect       [label="knowledge-architect", fillcolor="#EEEEEE"];
+        designer_expert [label="knowledge-designer-expert", fillcolor="#EEEEEE"];
+    }
+
+    // ─── Output ──────────────────────────────────────────────────
+    final_output [shape=ellipse, label="Final Unified\nSST Model", fillcolor="#A5D6A7"];
+
+    // ─── Data Flow Edges ─────────────────────────────────────────
+
+    // Tier 1 input
+    user_input -> domain_researcher [label="topic"];
+
+    // Tier 1 → Tier 2 (fan-out)
+    domain_researcher -> prescriptive [label="structured\nobservations"];
+    domain_researcher -> diagnostic   [label="structured\nobservations"];
+
+    // Tier 2 → Tier 3 (fan-in)
+    prescriptive -> reconciler [label="SST DOT +\nmodeling notes"];
+    diagnostic   -> reconciler [label="diagnostic DOT +\nfindings"];
+
+    // Tier 3 internal flow
+    reconciler -> approval      [label="convergence DOT +\nD-NN register"];
+    approval   -> investigator  [label="approved\nD-NNs", style=dashed];
+
+    // Feedback loop (investigator → reconciler)
+    investigator -> reconciler [label="verdicts", style=dashed, color="#E57373",
+                                constraint=false];
+
+    // Tier 3 → output
+    reconciler -> final_output [label="final unified\nSST model"];
+
+    // Tier 3 ↔ Tier 4 advisory link
+    investigator -> expert [label="consults\n(advisory)", style=dotted, color="#9E9E9E",
+                            lhead=cluster_tier4];
+
+    // Generic agents advisory links
+    extractor       -> domain_researcher [style=dotted, color="#BDBDBD", label="supports",
+                                          lhead=cluster_tier1];
+    architect       -> reconciler        [style=dotted, color="#BDBDBD", label="supports",
+                                          lhead=cluster_tier3];
+    designer_expert -> expert            [style=dotted, color="#BDBDBD", label="supports",
+                                          lhead=cluster_tier4];
+
+    // ─── Legend ──────────────────────────────────────────────────
+
+    // --- Annotation anchors (invisible — hold notes near their tier) ---
+    domain_researcher -> note_t1 [style=invis];
+    prescriptive       -> note_t2 [style=invis];
+    reconciler         -> note_t3 [style=invis];
+
+    subgraph cluster_legend {
+        label="Legend";
+        style=solid;
+        color=black;
+        fillcolor=white;
+        fontname="Helvetica";
+        fontsize=11;
+
+        node [fontsize=10, fontname="Helvetica"];
+        edge [fontsize=9, fontname="Helvetica"];
+
+        _leg_agent    [shape=box,     label="Agent\n(box = agent)", fillcolor="#BBDEFB"];
+        _leg_gate     [shape=diamond, label="Approval Gate\n(diamond)", fillcolor="#FFE082"];
+        _leg_io       [shape=ellipse, label="Input / Output\n(ellipse)", fillcolor="#E8F0FE"];
+        _leg_note     [shape=note,    label="Annotation\n(note)", fillcolor=white];
+        { rank=same; _leg_agent; _leg_gate; _leg_io; _leg_note; }
+
+        _e1 [shape=point, width=0.01, label=""];
+        _e2 [shape=point, width=0.01, label=""];
+        _e3 [shape=point, width=0.01, label=""];
+        _e4 [shape=point, width=0.01, label=""];
+        _e5 [shape=point, width=0.01, label=""];
+        _e6 [shape=point, width=0.01, label=""];
+        _e1 -> _e2 [style=solid,  label="data flow"];
+        _e3 -> _e4 [style=dashed, label="conditional / foreach"];
+        _e5 -> _e6 [style=dotted, label="advisory / supports", color="#9E9E9E"];
+    }
+}

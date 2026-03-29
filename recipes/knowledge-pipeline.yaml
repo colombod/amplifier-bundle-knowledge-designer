@@ -1,0 +1,405 @@
+# =============================================================================
+# Knowledge Pipeline — Post-Discovery SST Automation
+# =============================================================================
+#
+# Post-discovery pipeline: reads existing discovery artifacts → deep research
+# → dual SST modeling → divergence investigation → final unified model.
+#
+# This recipe is additive: it assumes a prior discovery run (domain-discovery
+# recipe) has already produced discovery/ artifacts. It picks up where that
+# run left off and drives through full SST reconciliation.
+#
+# Requires agents (knowledge-designer bundle):
+#   - knowledge-designer:domain-researcher
+#   - knowledge-designer:sst-prescriptive-modeler
+#   - knowledge-designer:sst-diagnostic-analyzer
+#   - knowledge-designer:sst-reconciler
+#   - knowledge-designer:sst-constraint-investigator
+#
+# Usage:
+#   amplifier run "execute knowledge-pipeline.yaml with domain_name='supply chain logistics'"
+#
+#   With custom discovery output dir:
+#   amplifier run "execute knowledge-pipeline.yaml with domain_name='logistics' discovery_output_dir='my-discovery'"
+#
+# Context variables:
+#   - discovery_output_dir (optional): Directory holding discovery artifacts (default: "discovery")
+#   - domain_name (optional): Domain name for context in prompts
+#   - _approval_message (runtime): Set by approval gates; drives D-NN selection
+#
+# Gate behaviour:
+#   - Gate 0 (after domain-review): User confirms the domain summary is accurate
+#     before expensive research begins. Default: "proceed".
+#   - Gate 1 (after dual-modeling): User selects which D-NNs to investigate.
+#     Approve with "all", "none", or a JSON array of D-NN IDs. Default: "all".
+#   - Gate 2 (after reconciliation): User accepts the final unified model or
+#     requests a refinement pass. Default: "done".
+#
+# Design notes:
+#   - Stage 2 runs prescriptive + diagnostic as SEQUENTIAL steps within one stage.
+#     True parallel execution of different agents is not natively supported in the
+#     recipe schema. Both steps receive Stage 1 research output independently
+#     (no context sharing between them). For wall-clock parallelism, extract each
+#     into a sub-recipe and use foreach+parallel over a dispatch list.
+#   - The foreach loop in Stage 3 is bounded by max_iterations: 50, which covers
+#     practical D-NN registers (typical 5-15 divergences per domain).
+#   - This recipe is purely additive: it never overwrites discovery artifacts and
+#     does not require re-running the domain-discovery recipe.
+#
+# =============================================================================
+# CHANGELOG
+# =============================================================================
+#
+# v1.0.0 (2026-03-31):
+#   - Initial recipe implementation
+#   - Five-stage pipeline: domain-review, research, dual-modeling, investigation, reconciliation
+#   - Three approval gates (domain confirm, D-NN selection, final accept)
+#   - Foreach loop over approved D-NN divergences (max_iterations: 50)
+#
+# =============================================================================
+
+name: "knowledge-pipeline"
+description: "Post-discovery SST automation: reads discovery artifacts, performs deep research, runs dual SST modeling, investigates divergences, and produces a final unified model"
+version: "1.0.0"
+tags: ["sst", "domain-modeling", "knowledge-design", "post-discovery", "staged"]
+
+context:
+  discovery_output_dir: "discovery"   # Directory holding prior discovery artifacts
+  domain_name: ""                      # Domain name for context; optional
+  _approval_message: "proceed"         # Gate 0 default; each gate overrides at runtime
+  evidence_pool: ""                    # populated after Stage 1 research, passed forward
+  quarantine_register: []              # accumulated across all 3 verifier steps
+
+stages:
+  # ---------------------------------------------------------------------------
+  # Stage 0: Domain Review + Gate 0
+  # ---------------------------------------------------------------------------
+  - name: "domain-review"
+    steps:
+      - id: "read-discovery"
+        agent: "knowledge-designer:domain-researcher"
+        prompt: |
+          Read and summarise the discovery artifacts produced by the prior
+          domain-discovery run. The artifacts are in the directory: {{discovery_output_dir}}
+
+          Files to read (read all that exist):
+            - {{discovery_output_dir}}/domain-brief.md
+            - {{discovery_output_dir}}/domain-context.yaml
+            - {{discovery_output_dir}}/domain-model.dot
+
+          Domain name (for context): {{domain_name}}
+
+          Produce a structured summary as a JSON object with:
+          - "domain_name": the domain name extracted or confirmed from the artifacts
+          - "intent": the primary intent of the knowledge system
+          - "boundaries": what is explicitly in-scope and out-of-scope
+          - "focal_points": key entities and themes identified
+          - "principles": guiding design principles from the discovery
+          - "sst_hints": any SST type or relationship hints captured during discovery
+          - "gaps": information that appears incomplete or unclear in the artifacts
+          - "readiness": "ready" | "gaps_found" — whether the artifacts are sufficient
+            for deep SST research
+
+          Return ONLY the JSON summary object.
+        output: "domain_summary"
+        timeout: 600
+
+    approval:
+      required: true
+      prompt: |
+        === DOMAIN REVIEW COMPLETE ===
+
+        The discovery artifacts have been read and summarised.
+
+        Review the domain summary above and confirm it accurately represents
+        the domain you want to model. Pay particular attention to:
+          - Focal points and key entities
+          - Scope boundaries
+          - Any gaps flagged as "gaps_found"
+
+        Approve with "proceed" to continue to deep SST research.
+        Deny to stop here and revisit the discovery artifacts.
+      timeout: 300
+      default: "proceed"
+
+  # ---------------------------------------------------------------------------
+  # Stage 1: Deep Research
+  # ---------------------------------------------------------------------------
+  - name: "research"
+    steps:
+      - id: "deep-research"
+        agent: "knowledge-designer:domain-researcher"
+        prompt: |
+          Using the domain summary and the discovery artifacts below, perform
+          deep SST-oriented research on the domain.
+
+          Domain Summary:
+          {{domain_summary}}
+
+          Discovery artifacts directory: {{discovery_output_dir}}
+          Domain name: {{domain_name}}
+
+          Read the full domain-context.yaml for SST type hints and relationship
+          hints collected during discovery. Use those as seeds, then expand with
+          your own research.
+
+          Produce structured YAML observations as a JSON document with exactly
+          these top-level keys:
+
+          "candidate_entities": array of objects with fields:
+            - "name": entity name
+            - "description": brief description
+            - "sst_type_hint": SST type hint (temporal/stable/virtual/ambiguous)
+            - "evidence": why this entity matters
+
+          "candidate_relationships": array of objects with fields:
+            - "from": source entity
+            - "to": target entity
+            - "relationship_type": relationship hint (causes/contains/describes/proximity)
+            - "evidence": supporting observation
+
+          "temporal_markers": array of time-sensitive or state-change entities
+
+          "scale_boundaries": array of scope/boundary observations
+
+          "evidence": array of supporting citations, observations, or source notes
+
+          Return ONLY the JSON observations document.
+        output: "research_observations"
+        parse_json: true
+        timeout: 900
+
+  # ---------------------------------------------------------------------------
+  # Stage 2: Dual Modeling + Gate 1
+  # ---------------------------------------------------------------------------
+  # NOTE: These two agents run SEQUENTIALLY within this stage. Both receive
+  # Stage 1 research output but operate independently — neither sees the other's
+  # output during this stage. For true wall-clock parallelism, extract each into
+  # a sub-recipe and use foreach with parallel: true over a dispatch list.
+  # ---------------------------------------------------------------------------
+  - name: "dual-modeling"
+    steps:
+      - id: "prescriptive-modeling"
+        agent: "knowledge-designer:sst-prescriptive-modeler"
+        prompt: |
+          Using the research observations below, classify all discovered entities
+          into formal SST types from scratch (fresh prescriptive classification).
+
+          Research Observations:
+          {{research_observations}}
+
+          Domain name: {{domain_name}}
+
+          Apply the γ(3,4) SST type system prescriptively:
+            - Assign each candidate entity a formal SST type (timelike/spacelike/virtual)
+              and ontology (Concept/Event/Hub/Collection/etc.)
+            - Assign semantic edge labels from the sst-edge-semantics vocabulary
+            - Validate all edges against the γ(3,4) constraint matrix
+            - Register uncertain nodes with ?- notation in the uncertainty register
+
+          Produce a JSON object with:
+          - "entity_classifications": array of objects with
+              "name", "sst_type", "ontology", "confidence", "rationale"
+          - "typed_edges": array of objects with
+              "from", "to", "edge_label", "constraint_check" (pass/fail)
+          - "sst_dot": DOT-format graph string of the prescriptive model
+          - "uncertainty_register": array of ?- nodes with rationale
+          - "modeling_notes": observations about non-obvious classifications
+
+          Return ONLY the structured JSON model.
+        output: "prescriptive_model"
+        parse_json: true
+        timeout: 900
+
+      - id: "diagnostic-modeling"
+        agent: "knowledge-designer:sst-diagnostic-analyzer"
+        prompt: |
+          Apply the SST diagnostic lens to find structural problems in the
+          researched domain. Focus on what is WRONG, MISSING, or MISCLASSIFIED —
+          not what the ideal model should be.
+
+          Research Observations:
+          {{research_observations}}
+
+          Domain name: {{domain_name}}
+
+          Examine the domain through the diagnostic SST lens:
+            - Identify misclassifications in naive or intuitive entity groupings
+            - Flag every constraint violation with the specific rule it violates
+            - Identify D-NN candidates where genuine disagreement is expected
+            - Propose corrections for the reconciler (do not apply them)
+
+          Produce a JSON object with:
+          - "misclassifications": array of objects with
+              "entity", "naive_type", "correct_type", "rule_violated", "evidence"
+          - "constraint_violations": array of objects with
+              "entity_or_edge", "rule", "description"
+          - "dnn_candidates": array of objects with
+              "id" (D-NN-NNN format), "entity", "prescriptive_view", "diagnostic_view",
+              "severity" (high/medium/low), "evidence_summary"
+          - "structural_gaps": observations about missing entities or relationships
+
+          Return ONLY the structured JSON analysis.
+        output: "diagnostic_analysis"
+        parse_json: true
+        timeout: 900
+
+    approval:
+      required: true
+      prompt: |
+        === DUAL MODELING COMPLETE ===
+
+        Both the prescriptive SST model and the diagnostic analysis have been
+        produced. The D-NN divergence candidates are listed in the diagnostic
+        analysis above.
+
+        Review the D-NN candidates and decide which divergences to investigate
+        in depth via constraint investigation.
+
+        Approve with one of:
+          - "all"  — investigate every D-NN candidate
+          - "none" — skip constraint investigation, proceed straight to reconciliation
+          - A JSON array of D-NN IDs, e.g. ["D-NN-001", "D-NN-003"]
+
+        Approve to continue. Deny to stop the pipeline here.
+      timeout: 300
+      default: "all"
+
+  # ---------------------------------------------------------------------------
+  # Stage 3: Divergence Investigation
+  # ---------------------------------------------------------------------------
+  - name: "investigation"
+    steps:
+      - id: "select-divergences"
+        agent: "knowledge-designer:sst-reconciler"
+        prompt: |
+          Filter the D-NN candidate list based on the user's approval selection.
+
+          Full D-NN Candidate List (from diagnostic analysis):
+          {{diagnostic_analysis.dnn_candidates}}
+
+          User Selection: {{_approval_message}}
+
+          Rules:
+          - If the selection is "all" or empty, return the ENTIRE candidate list
+          - If the selection is "none", return an empty JSON array []
+          - If the selection is a JSON array of D-NN IDs (e.g. ["D-NN-001"]),
+            return ONLY the entries whose "id" matches one of those IDs
+          - If the selection is a comma-separated list, parse and match similarly
+
+          Return ONLY a JSON array of the selected D-NN records. No commentary.
+        output: "selected_divergences"
+        parse_json: true
+        timeout: 300
+
+      - id: "investigate-each"
+        foreach: "{{selected_divergences}}"
+        as: "divergence"
+        agent: "knowledge-designer:sst-constraint-investigator"
+        prompt: |
+          Investigate this D-NN divergence in depth using the full SST constraint
+          matrix. Evaluate both the prescriptive and diagnostic claims independently
+          against the γ(3,4) type system.
+
+          D-NN Record:
+          {{divergence}}
+
+          Prescriptive Model (full context):
+          {{prescriptive_model}}
+
+          Diagnostic Analysis (full context):
+          {{diagnostic_analysis}}
+
+          Domain name: {{domain_name}}
+
+          Conduct a thorough constraint investigation:
+          1. Root cause of the divergence
+          2. Which lens (prescriptive or diagnostic) is more accurate and why,
+             citing specific SST constraint rules
+          3. Whether a third-option classification is warranted (independent of
+             both lenses)
+          4. Recommended resolution with justification and supporting rule citation
+          5. Confidence level (high/medium/low) in the verdict
+          6. Impact on the overall SST model if this resolution is adopted
+
+          Return a JSON verdict object with keys:
+          "dnn_id", "root_cause", "preferred_lens", "resolution",
+          "supporting_rule", "confidence", "impact_assessment"
+
+          If the verdict is contested, include a "dissent_note" field documenting
+          the strongest counter-argument and what evidence would reverse the decision.
+        collect: "investigation_verdicts"
+        parse_json: true
+        timeout: 600
+        max_iterations: 50
+
+  # ---------------------------------------------------------------------------
+  # Stage 4: Final Reconciliation + Gate 2
+  # ---------------------------------------------------------------------------
+  - name: "reconciliation"
+    steps:
+      - id: "reconcile-final"
+        agent: "knowledge-designer:sst-reconciler"
+        prompt: |
+          Perform final reconciliation incorporating all investigation verdicts
+          to produce the definitive unified SST model.
+
+          Prescriptive Model:
+          {{prescriptive_model}}
+
+          Diagnostic Analysis:
+          {{diagnostic_analysis}}
+
+          Investigation Verdicts:
+          {{investigation_verdicts}}
+
+          Domain name: {{domain_name}}
+
+          Apply the reconciliation rules:
+          - Convergence: elements both lenses agree on → include as-is
+          - Resolved divergences: apply the verdict from investigation
+          - Unresolved divergences: include with ?- deferred notation
+          - Third-option verdicts: apply the independently determined classification
+
+          Produce the final output as a JSON object with exactly these keys:
+
+          "unified_model": The complete, unified SST model with all entity
+          classifications resolved based on investigation verdicts. Include
+          final SST types, ontologies, and confirmed edge labels.
+
+          "verified_dot": Updated DOT graph incorporating all resolutions.
+          Nodes reflect final SST types. Edges show verified relationships.
+          Annotate formerly-divergent elements with their resolution.
+
+          "resolution_log": Array of objects summarising each D-NN resolution:
+            { "dnn_id", "resolution", "confidence", "impact" }
+
+          "unresolved": Array of any remaining unresolved divergences (if any).
+
+          "uncertainty_count": Integer count of ?- deferred elements in the
+          final model.
+
+          "confidence_assessment": Narrative assessment of overall model
+          confidence, flagging areas warranting further investigation.
+
+          Return ONLY the JSON object.
+        output: "final_output"
+        parse_json: true
+        timeout: 900
+
+    approval:
+      required: true
+      prompt: |
+        === RECONCILIATION COMPLETE ===
+
+        The final unified SST model has been produced. Review:
+          - The verified_dot graph for structural correctness
+          - The resolution_log to confirm each D-NN was resolved as expected
+          - The unresolved list for any outstanding divergences
+          - The confidence_assessment narrative
+
+        Approve with "done" to accept the final model.
+        Approve with "refine" to request a refinement pass (pipeline will loop).
+        Deny to stop here without finalising.
+      timeout: 300
+      default: "done"
