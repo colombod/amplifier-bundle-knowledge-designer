@@ -1,6 +1,6 @@
 # SST Domain Modeling Capabilities
 
-You have access to an SST (Subject–State–Time) domain modeling capability.
+You have access to an SST (Semantic Spacetime) domain modeling capability.
 
 **Core domain**: Classifying domain knowledge into Events, Things, and Concepts with 4 edge types (causes, involves, triggers, relates_to).
 

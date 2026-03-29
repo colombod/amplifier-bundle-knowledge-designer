@@ -46,11 +46,11 @@ Provenance is not optional metadata — it is a structural requirement.
 
 ### Rule 4 — Every edge must have a semantic string
 
-An edge that carries only a type (e.g., `causes`) is incomplete. Every edge must also carry a semantic string — a short natural-language phrase that describes the specific relationship this edge represents in the domain.
+An edge that carries only a type (e.g., `LEADS_TO`) is incomplete. Every edge must also carry a semantic string — a short natural-language phrase that describes the specific relationship this edge represents in the domain.
 
-**Example**: `causes:"triggers payment failure"` is complete. `causes` alone is not.
+**Example**: `LEADS_TO:"triggers payment failure"` is complete. `LEADS_TO` alone is not.
 
-For the full vocabulary of permitted edge types and their semantic string conventions, see @knowledge-designer:docs/sst-edge-semantics.md.
+For the full vocabulary of permitted edge types and their semantic string conventions, see @knowledge-designer:docs/sst-edge-semantics.md
 
 ---
 
