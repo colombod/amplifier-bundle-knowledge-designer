@@ -1,0 +1,112 @@
+# =============================================================================
+# SST Quick Sketch — Prescriptive-Only SST Model
+# =============================================================================
+#
+# Simple two-step pipeline that produces a draft SST model using only the
+# prescriptive lens. Optionally runs domain research first.
+#
+# Requires agents (knowledge-designer bundle):
+#   - knowledge-designer:domain-researcher  (only if run_research is true)
+#   - knowledge-designer:sst-prescriptive-modeler
+#
+# Usage:
+#   # Direct modeling (no research step):
+#   amplifier run "execute sst-quick-sketch.yaml with domain_topic='hospital emergency department'"
+#
+#   # With research step:
+#   amplifier run "execute sst-quick-sketch.yaml with domain_topic='hospital emergency department' run_research='true'"
+#
+# Context variables:
+#   - domain_topic (required): The domain to model using SST
+#   - run_research (optional): Set to "true" to run domain research first (default: "false")
+#
+# Typical runtime: 5-15 minutes
+#
+# =============================================================================
+# CHANGELOG
+# =============================================================================
+#
+# v1.0.0 (2026-03-29):
+#   - Initial recipe implementation
+#   - Conditional research step via run_research context variable
+#   - Prescriptive-only SST modeling with draft-quality DOT output
+#
+# =============================================================================
+
+name: "sst-quick-sketch"
+description: "Simple two-step prescriptive-only SST sketch with optional domain research"
+version: "1.0.0"
+tags: ["sst", "domain-modeling", "quick", "prescriptive", "draft"]
+
+context:
+  domain_topic: ""           # Required: domain topic to model
+  run_research: "false"      # Optional: set to "true" to run domain research first
+
+steps:
+  # ---------------------------------------------------------------------------
+  # Step 1 (conditional): Domain Research
+  # Only runs if run_research is "true". Otherwise skipped, and the prescriptive
+  # modeler receives domain_topic directly without research observations.
+  # ---------------------------------------------------------------------------
+  - id: "optional-research"
+    condition: "{{run_research}} == 'true'"
+    agent: "knowledge-designer:domain-researcher"
+    prompt: |
+      Perform domain research on the following topic:
+
+      Domain Topic: {{domain_topic}}
+
+      Produce structured observations as a JSON document containing:
+      - "entities": key entities discovered with descriptions
+      - "relationships": relationships between entities
+      - "patterns": structural patterns observed
+      - "boundaries": domain boundaries and interfaces
+      - "evidence": source citations and supporting evidence
+
+      Return ONLY the JSON observations document.
+    output: "research_observations"
+    parse_json: true
+    timeout: 900
+
+  # ---------------------------------------------------------------------------
+  # Step 2: Prescriptive SST Modeling
+  # If research ran, uses research_observations. If not, works from domain_topic.
+  # The prompt is written to handle both cases gracefully.
+  # ---------------------------------------------------------------------------
+  - id: "prescriptive-sketch"
+    agent: "knowledge-designer:sst-prescriptive-modeler"
+    prompt: |
+      Produce a DRAFT prescriptive SST model for the following domain.
+
+      Domain Topic: {{domain_topic}}
+      Research Observations (if available): {{research_observations}}
+
+      If research observations are empty or unavailable, work directly from
+      the domain topic using your own knowledge of the domain.
+
+      Produce a draft SST model as JSON with:
+
+      "entity_classifications": Each entity classified with an SST type:
+        - System, Sub-system, Component, Element, Environment
+        Include rationale for each classification.
+
+      "vsm_structure": Viable System Model recursive structure showing
+        Systems 1-5 mapping where applicable.
+
+      "system_boundaries": System-environment boundary definitions.
+
+      "variety_assessments": Preliminary requisite variety analysis.
+
+      "draft_dot": A DOT-format graph string representing the draft SST model.
+        Mark all nodes and edges as draft quality. Use a "draft" attribute or
+        comment to indicate this is preliminary.
+
+      "confidence_notes": Areas of uncertainty and what deeper analysis
+        (e.g. the full pipeline) would clarify.
+
+      "quality_marker": "draft"
+
+      Return ONLY the structured JSON model.
+    output: "final_output"
+    parse_json: true
+    timeout: 900
