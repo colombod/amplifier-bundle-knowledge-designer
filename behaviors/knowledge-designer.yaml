@@ -1,0 +1,15 @@
+bundle:
+  name: knowledge-designer-behavior
+  version: 0.1.0
+  description: Adds knowledge extraction, design, and AI-assisted structuring agents
+
+agents:
+  include:
+    - knowledge-designer:knowledge-extractor
+    - knowledge-designer:knowledge-architect
+    - knowledge-designer:knowledge-designer-expert
+
+context:
+  include:
+    # Thin awareness pointer only — heavy docs live in the expert agent (context sink)
+    - knowledge-designer:context/knowledge-designer-awareness.md
