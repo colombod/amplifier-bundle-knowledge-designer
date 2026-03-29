@@ -27,6 +27,8 @@
 | **Thing (t)** | t↔t | ✗ | t→t | t→c |
 | **Concept (c)** | c↔c | ✗ | ✗ | c→c |
 
+*(✗ = forbidden, A→B = A to B valid, A↔B = symmetric)*
+
 ## Key Constraints
 
 | ID | Rule | Summary |
@@ -35,7 +37,7 @@
 | C2 | LEADS_TO exclusively links Events | Things and Concepts cannot be source or target of LEADS_TO |
 | C3 | Concepts cannot contain/be contained | Concepts are expressed, not spatially nested |
 | C4 | EXPRESSES always targets Concept | Events, Things, and Concepts express only Concepts |
-| C5 | Things cannot be expressed | Things are autonomous agents, not attributes; ✗ EXPRESSES→Thing |
+| C5 | Things cannot be expressed | Things are autonomous agents, not attributes; ✗ EXPRESSES→Thing (CONTAINS→Thing is valid) |
 
 ## Top 5 Misclassifications
 
