@@ -24,8 +24,7 @@ Installs knowledge design capability on top of your current bundle. Works with a
 
 ```bash
 # Install once
-amplifier bundle add --app \
-  "git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer.yaml"
+amplifier bundle add --app "git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer.yaml"
 
 # Then use in any session
 amplifier
@@ -44,18 +43,13 @@ includes:
 
 ```bash
 # Install as primary bundle
-amplifier bundle add --app \
-  git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main
-
-amplifier
+amplifier bundle add --app git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer.yaml
 ```
 
 ### Run once without installing
 
 ```bash
-amplifier run \
-  --bundle git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main \
-  "Model the healthcare billing domain using SST"
+amplifier run --bundle git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main "Model the healthcare billing domain using SST"
 ```
 
 ---

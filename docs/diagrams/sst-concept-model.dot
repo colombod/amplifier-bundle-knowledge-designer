@@ -1,0 +1,153 @@
+digraph sst_concept_model {
+    // Graph attributes
+    label="SST \u03b3(3,4) Concept Model \u2014 Node Types, Edge Types, and Constraints";
+    labelloc=t;
+    fontname="Helvetica";
+    fontsize=16;
+    rankdir=LR;
+    compound=true;
+    splines=true;
+    nodesep=0.8;
+    ranksep=1.5;
+
+    // Global defaults
+    node [fontname="Helvetica", fontsize=11];
+    edge [fontname="Helvetica", fontsize=9];
+
+    // =================================================================
+    // SST Node Types: Events (ellipse, solid)
+    // =================================================================
+    subgraph cluster_events {
+        label="Events (e) \u2014 processes, actions, changes";
+        style=filled;
+        color="#90CAF9";
+        fillcolor="#E3F2FD";
+        fontname="Helvetica";
+        fontsize=11;
+
+        e_research       [shape=ellipse, style=filled, fillcolor="#BBDEFB",
+                          label="Research\nEvent (e)"];
+        e_classification [shape=ellipse, style=filled, fillcolor="#BBDEFB",
+                          label="Classification\nEvent (e)"];
+    }
+
+    // =================================================================
+    // SST Node Types: Things (box, solid)
+    // =================================================================
+    subgraph cluster_things {
+        label="Things (t) \u2014 persistent objects, artifacts";
+        style=filled;
+        color="#81C784";
+        fillcolor="#E8F5E9";
+        fontname="Helvetica";
+        fontsize=11;
+
+        t_domain   [shape=box, style=filled, fillcolor="#C8E6C9",
+                    label="Domain\nThing (t)"];
+        t_document [shape=box, style=filled, fillcolor="#C8E6C9",
+                    label="Document\nThing (t)"];
+    }
+
+    // =================================================================
+    // SST Node Types: Concepts (hexagon, dashed)
+    // =================================================================
+    subgraph cluster_concepts {
+        label="Concepts (c) \u2014 abstract ideas, categories";
+        style=filled;
+        color="#CE93D8";
+        fillcolor="#F3E5F5";
+        fontname="Helvetica";
+        fontsize=11;
+
+        c_ontology [shape=hexagon, style="filled,dashed", fillcolor="#E1BEE7",
+                    label="Ontology\nConcept (c)"];
+        c_type     [shape=hexagon, style="filled,dashed", fillcolor="#E1BEE7",
+                    label="SST Type\nConcept (c)"];
+    }
+
+    // =================================================================
+    // Valid Edges: demonstrating all 5 SST edge types
+    // =================================================================
+
+    // LEADS_TO- (ST-1): reverse dependency (arrowhead at source)
+    e_classification -> e_research [style=solid, arrowhead=normal, dir=back, color="#1565C0",
+                                   label="LEADS_TO-:\"preceded_by\""];
+    // LEADS_TO+ (Event -> Event): causal/temporal forward
+    e_research -> e_classification [style=solid, arrowhead=normal, dir=forward,
+                                    label="LEADS_TO+:\"followed_by\"",
+                                    color="#1565C0"];
+
+    // CONTAINS (Event -> Thing): event analyzes/produces thing
+    e_classification -> t_domain [style=solid, arrowhead=diamond, dir=forward,
+                                  label="CONTAINS:\"analyzes\"",
+                                  color="#2E7D32"];
+
+    // CONTAINS (Thing -> Thing): part-whole composition
+    t_domain -> t_document [style=solid, arrowhead=diamond, dir=forward,
+                            label="CONTAINS:\"has_part\"",
+                            color="#2E7D32"];
+
+    // EXPRESSES (Event -> Concept): event applies concept
+    e_classification -> c_ontology [style=solid, arrowhead=open, dir=forward,
+                                    label="EXPRESSES:\"applies\"",
+                                    color="#6A1B9A"];
+
+    // EXPRESSES (Thing -> Concept): thing has property
+    t_domain -> c_type [style=solid, arrowhead=open, dir=forward,
+                        label="EXPRESSES:\"has_property\"",
+                        color="#6A1B9A"];
+
+    // NEAR (Concept <-> Concept): semantic proximity
+    c_ontology -> c_type [style=dotted, arrowhead=none, dir=none,
+                          label="NEAR:\"related_to\"",
+                          color="#FF6F00"];
+
+    // =================================================================
+    // Constraint Matrix: Forbidden Combinations
+    // =================================================================
+    subgraph cluster_constraints {
+        label="Constraint Matrix \u2014 Forbidden";
+        style=filled;
+        color="#E57373";
+        fillcolor="#FFEBEE";
+        fontname="Helvetica";
+        fontsize=11;
+
+        forbidden1 [shape=note, style="filled,dashed", fillcolor="#FFCDD2",
+                    color="#E57373", fontcolor="#C62828", fontsize=10,
+                    label="  \u2717 Thing \u2192 LEADS_TO \u2192 *  \n  (Things don't cause events)  "];
+
+        forbidden2 [shape=note, style="filled,dashed", fillcolor="#FFCDD2",
+                    color="#E57373", fontcolor="#C62828", fontsize=10,
+                    label="  \u2717 Thing \u2192 EXPRESSES \u2192 Thing  \n  (Attributes target Concepts)  "];
+
+        forbidden3 [shape=note, style="filled,dashed", fillcolor="#FFCDD2",
+                    color="#E57373", fontcolor="#C62828", fontsize=10,
+                    label="  \u2717 Concept \u2192 CONTAINS \u2192 *  \n  (Concepts don't contain)  "];
+
+        { rank=same; forbidden1; forbidden2; forbidden3; }
+    }
+
+    // =================================================================
+    // Mandatory SST Legend
+    // =================================================================
+    subgraph cluster_legend {
+        label="Legend"; style=solid; color=black; fontname="Helvetica"; fontsize=11;
+        node [fontsize=10, fontname="Helvetica"]; edge [fontsize=9, fontname="Helvetica"];
+        _legend_event   [shape=ellipse, style=solid,  label="Event (e)\nellipse / solid"];
+        _legend_thing   [shape=box,     style=solid,  label="Thing (t)\nbox / solid"];
+        _legend_concept [shape=hexagon, style=dashed, label="Concept (c)\nhexagon / dashed"];
+        _legend_unknown [shape=diamond, style=dashed, color=gray, fontcolor=gray, label="Unknown (?)\ndiamond / dashed"];
+        { rank=same; _legend_event; _legend_thing; _legend_concept; _legend_unknown; }
+        _ln1 [shape=point, width=0.01, label=""]; _ln2 [shape=point, width=0.01, label=""];
+        _ll1 [shape=point, width=0.01, label=""]; _ll2 [shape=point, width=0.01, label=""];
+        _lc1 [shape=point, width=0.01, label=""]; _lc2 [shape=point, width=0.01, label=""];
+        _le1 [shape=point, width=0.01, label=""]; _le2 [shape=point, width=0.01, label=""];
+        _ln1 -> _ln2 [style=dotted,  arrowhead=none,    dir=none,    label="NEAR"];
+        _ll1 -> _ll2 [style=solid,   arrowhead=normal,  dir=forward, label="LEADS_TO+"];
+        _lm1 [shape=point, width=0.01, label=""]; _lm2 [shape=point, width=0.01, label=""];
+        _lm1 -> _lm2 [style=solid, arrowhead=normal, dir=back, label="LEADS_TO-"];
+        _lc1 -> _lc2 [style=solid,   arrowhead=diamond, dir=forward, label="CONTAINS"];
+        _le1 -> _le2 [style=solid,   arrowhead=open,    dir=forward, label="EXPRESSES"];
+    }
+}

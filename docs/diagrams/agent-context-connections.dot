@@ -1,0 +1,171 @@
+digraph agent_context_connections {
+    // Graph attributes
+    label="Agent ↔ Context Connections — Who Loads What, Which Mode";
+    labelloc=t;
+    fontname="Helvetica";
+    fontsize=16;
+    rankdir=LR;
+    compound=true;
+    splines=true;
+    nodesep=0.5;
+    ranksep=1.2;
+
+    // Global defaults
+    node [fontname="Helvetica", fontsize=10, style=filled, shape=box];
+    edge [fontname="Helvetica", fontsize=9];
+
+    // ═════════════════════════════════════════════════════════════
+    // Left: Agents
+    // ═════════════════════════════════════════════════════════════
+    subgraph cluster_agents {
+        label="Agents";
+        style=filled;
+        color="#90CAF9";
+        fillcolor="#E3F2FD";
+        fontname="Helvetica";
+        fontsize=12;
+
+        ag_researcher    [label="domain-researcher\n(Tier 1)", fillcolor="#BBDEFB"];
+        ag_prescriptive  [label="sst-prescriptive-modeler\n(Tier 2)", fillcolor="#FFF59D"];
+        ag_diagnostic    [label="sst-diagnostic-analyzer\n(Tier 2)", fillcolor="#FFF59D"];
+        ag_reconciler    [label="sst-reconciler\n(Tier 3)", fillcolor="#C8E6C9"];
+        ag_investigator  [label="sst-constraint-investigator\n(Tier 3)", fillcolor="#C8E6C9"];
+        ag_expert        [label="sst-knowledge-expert\n(Tier 4 \u2014 context sink)", fillcolor="#FFCC80"];
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    // Top-right: docs/ (heavy reference, loaded on-demand)
+    // ═════════════════════════════════════════════════════════════
+    subgraph cluster_docs {
+        label="docs/ \u2014 heavy reference (loaded on-demand)";
+        style="filled,dashed";
+        color="#FFB74D";
+        fillcolor="#FFF3E0";
+        fontname="Helvetica";
+        fontsize=11;
+
+        doc_typesys   [label="sst-type-system.md\n(full \u03b3(3,4) spec)", fillcolor="#FFE0B2"];
+        doc_edges     [label="sst-edge-semantics.md\n(semantic labels)", fillcolor="#FFE0B2"];
+        doc_dot       [label="sst-dot-renderer.md\n(shape vocabulary)", fillcolor="#FFE0B2"];
+        doc_research  [label="sst-research-protocol.md", fillcolor="#FFE0B2"];
+        doc_recon     [label="sst-reconciliation-protocol.md", fillcolor="#FFE0B2"];
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    // Middle-right: context/ (loaded by agents)
+    // ═════════════════════════════════════════════════════════════
+    subgraph cluster_context {
+        label="context/ \u2014 loaded by agents";
+        style=filled;
+        color="#81C784";
+        fillcolor="#E8F5E9";
+        fontname="Helvetica";
+        fontsize=11;
+
+        ctx_principles [label="sst-design-principles.md\n(standing rules)",
+                        style="filled,bold", fillcolor="#A5D6A7", penwidth=2.5];
+        ctx_typref     [label="sst-type-system-reference.md\n(compact card)", fillcolor="#C8E6C9"];
+        ctx_dotguide   [label="sst-dot-rendering-guide.md", fillcolor="#C8E6C9"];
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    // Bottom-right: modes (context/ phase instructions)
+    // ═════════════════════════════════════════════════════════════
+    subgraph cluster_modes {
+        label="modes (context/ \u2014 phase instructions)";
+        style=filled;
+        color="#F48FB1";
+        fillcolor="#FCE4EC";
+        fontname="Helvetica";
+        fontsize=11;
+
+        mode_explore  [label="mode-domain-exploration", fillcolor="#F8BBD0"];
+        mode_model    [label="mode-sst-modeling", fillcolor="#F8BBD0"];
+        mode_disambig [label="mode-disambiguation", fillcolor="#F8BBD0"];
+        mode_valid    [label="mode-validation", fillcolor="#F8BBD0"];
+    }
+
+    // ═════════════════════════════════════════════════════════════
+    // Edges: Agent → doc (orange, solid)
+    // ═════════════════════════════════════════════════════════════
+
+    // domain-researcher
+    ag_researcher -> doc_research [color="#FF6F00"];
+
+    // sst-reconciler
+    ag_reconciler -> doc_recon [color="#FF6F00"];
+
+    // sst-constraint-investigator
+    ag_investigator -> doc_typesys [color="#FF6F00"];
+    ag_investigator -> doc_edges   [color="#FF6F00"];
+    ag_investigator -> doc_recon   [color="#FF6F00"];
+
+    // sst-knowledge-expert (ALL docs)
+    ag_expert -> doc_typesys  [color="#FF6F00"];
+    ag_expert -> doc_edges    [color="#FF6F00"];
+    ag_expert -> doc_dot      [color="#FF6F00"];
+    ag_expert -> doc_research [color="#FF6F00"];
+    ag_expert -> doc_recon    [color="#FF6F00"];
+
+    // ═════════════════════════════════════════════════════════════
+    // Edges: Agent → context (green, solid)
+    // ═════════════════════════════════════════════════════════════
+
+    // ctx_principles loaded by ALL agents (thick green)
+    ag_researcher   -> ctx_principles [color="#2E7D32", penwidth=2.0];
+    ag_prescriptive -> ctx_principles [color="#2E7D32", penwidth=2.0];
+    ag_diagnostic   -> ctx_principles [color="#2E7D32", penwidth=2.0];
+    ag_reconciler   -> ctx_principles [color="#2E7D32", penwidth=2.0];
+    ag_investigator -> ctx_principles [color="#2E7D32", penwidth=2.0];
+    ag_expert       -> ctx_principles [color="#2E7D32", penwidth=2.0];
+
+    // ctx_typref
+    ag_prescriptive -> ctx_typref [color="#43A047"];
+    ag_diagnostic   -> ctx_typref [color="#43A047"];
+    ag_reconciler   -> ctx_typref [color="#43A047"];
+
+    // ctx_dotguide
+    ag_prescriptive -> ctx_dotguide [color="#43A047"];
+    ag_diagnostic   -> ctx_dotguide [color="#43A047"];
+    ag_reconciler   -> ctx_dotguide [color="#43A047"];
+
+    // ═════════════════════════════════════════════════════════════
+    // Edges: Agent → mode (blue, dashed)
+    // ═════════════════════════════════════════════════════════════
+    ag_researcher   -> mode_explore  [color="#1565C0", style=dashed];
+    ag_prescriptive -> mode_model    [color="#1565C0", style=dashed];
+    ag_diagnostic   -> mode_model    [color="#1565C0", style=dashed];
+    ag_reconciler   -> mode_disambig [color="#1565C0", style=dashed];
+    ag_investigator -> mode_disambig [color="#1565C0", style=dashed];
+    ag_reconciler   -> mode_valid    [color="#1565C0", style=dashed];  // pass 2 uses validation mode
+
+    // ag_expert has no specific mode — advisory role
+
+    // ═════════════════════════════════════════════════════════════
+    // Legend
+    // ═════════════════════════════════════════════════════════════
+    subgraph cluster_legend {
+        label="Legend";
+        style=solid;
+        color=black;
+        fillcolor=white;
+        fontname="Helvetica";
+        fontsize=11;
+
+        node [fontsize=10, fontname="Helvetica"];
+        edge [fontsize=9, fontname="Helvetica"];
+
+        _lp1 [shape=point, width=0.01, label=""];
+        _lp2 [shape=point, width=0.01, label=""];
+        _lp3 [shape=point, width=0.01, label=""];
+        _lp4 [shape=point, width=0.01, label=""];
+        _lp5 [shape=point, width=0.01, label=""];
+        _lp6 [shape=point, width=0.01, label=""];
+        _lp7 [shape=point, width=0.01, label=""];
+        _lp8 [shape=point, width=0.01, label=""];
+        _lp1 -> _lp2 [color="#FF6F00", style=solid,  label="loads doc (on-demand)"];
+        _lp3 -> _lp4 [color="#2E7D32", style=solid,  penwidth=2.0, label="loads context (always)"];
+        _lp5 -> _lp6 [color="#43A047", style=solid,  label="loads context file"];
+        _lp7 -> _lp8 [color="#1565C0", style=dashed, label="operates in mode"];
+    }
+}
