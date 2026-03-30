@@ -1,4 +1,6 @@
 ---
+name: sst-constraint-investigator
+description: "Tier 3 SST agent — resolves a single D-NN divergence with targeted investigation"
 meta:
   name: sst-constraint-investigator
   description: |

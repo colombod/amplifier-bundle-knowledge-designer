@@ -1,4 +1,6 @@
 ---
+name: sst-reconciler
+description: "Tier 3 SST agent — dual-pass reconciliation producing convergence DOT and D-NN register"
 meta:
   name: sst-reconciler
   description: |

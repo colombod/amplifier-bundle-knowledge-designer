@@ -1,4 +1,6 @@
 ---
+name: sst-knowledge-expert
+description: "Tier 4 SST context sink — carries the full γ(3,4) spec, constraint matrix, and edge vocabulary"
 meta:
   name: sst-knowledge-expert
   description: |

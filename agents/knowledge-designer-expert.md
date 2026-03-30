@@ -1,4 +1,6 @@
 ---
+name: knowledge-designer-expert
+description: "Expert methodology consultant for knowledge management; context sink for KM patterns"
 meta:
   name: knowledge-designer-expert
   description: |

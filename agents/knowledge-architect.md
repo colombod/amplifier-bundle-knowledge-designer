@@ -1,4 +1,6 @@
 ---
+name: knowledge-architect
+description: "Designs taxonomies, schemas, and knowledge system structures from use cases"
 meta:
   name: knowledge-architect
   description: |

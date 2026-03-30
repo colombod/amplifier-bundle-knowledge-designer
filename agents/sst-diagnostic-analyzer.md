@@ -1,4 +1,6 @@
 ---
+name: sst-diagnostic-analyzer
+description: "Tier 2 SST agent — applies SST lens to existing structures to surface misclassifications"
 meta:
   name: sst-diagnostic-analyzer
   description: |

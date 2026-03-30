@@ -1,4 +1,6 @@
 ---
+name: sst-prescriptive-modeler
+description: "Tier 2 SST agent — classifies domain entities fresh into γ(3,4) node and edge types"
 meta:
   name: sst-prescriptive-modeler
   description: |

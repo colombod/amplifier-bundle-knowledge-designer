@@ -1,4 +1,6 @@
 ---
+name: domain-researcher
+description: "Tier 1 research agent — gathers raw domain observations for SST modeling"
 meta:
   name: domain-researcher
   description: |

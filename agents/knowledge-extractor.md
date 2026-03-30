@@ -1,4 +1,6 @@
 ---
+name: knowledge-extractor
+description: "Extracts structured knowledge from documents, codebases, conversations, and unstructured text"
 meta:
   name: knowledge-extractor
   description: |
