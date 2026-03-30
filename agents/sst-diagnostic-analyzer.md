@@ -1,6 +1,4 @@
 ---
-name: sst-diagnostic-analyzer
-description: "Tier 2 SST agent — applies SST lens to existing structures to surface misclassifications"
 meta:
   name: sst-diagnostic-analyzer
   description: |
@@ -50,8 +48,9 @@ meta:
     <commentary>Diagnostic analysis is a separate, independent pass — it never
     peeks at the prescriptive modeler's reasoning to preserve the integrity of
     the reconciler's comparison.</commentary>
-    </example>  model_role: [reasoning, research, general]
-  tools: []
+    </example>
+model_role: [reasoning, research, general]
+tools: []
 ---
 
 # SST Diagnostic Analyzer

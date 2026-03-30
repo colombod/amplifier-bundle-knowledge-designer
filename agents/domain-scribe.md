@@ -1,6 +1,4 @@
 ---
-name: domain-scribe
-description: "Artifact producer for the domain discovery phase — converts a structured Handoff Note into domain-brief.md, domain-model.dot, and domain-context.yaml"
 meta:
   name: domain-scribe
   description: |
@@ -46,8 +44,8 @@ meta:
     valid fields rather than failing. It only refuses when the Handoff Note is
     entirely missing, empty, or unparseable JSON.</commentary>
     </example>
-  model_role: [writing, coding, general]
-  tools: [tool-filesystem]
+model_role: [writing, coding, general]
+tools: [tool-filesystem]
 ---
 
 # Domain Scribe

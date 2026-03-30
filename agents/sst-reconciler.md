@@ -1,6 +1,4 @@
 ---
-name: sst-reconciler
-description: "Tier 3 SST agent — dual-pass reconciliation producing convergence DOT and D-NN register"
 meta:
   name: sst-reconciler
   description: |
@@ -49,8 +47,8 @@ meta:
     deferred elements with ?-, and producing the final unified artifact that
     downstream consumers depend on.</commentary>
     </example>
-  model_role: [reasoning, general]
-  tools: []
+model_role: [reasoning, general]
+tools: []
 ---
 
 # SST Reconciler

@@ -1,6 +1,4 @@
 ---
-name: knowledge-architect
-description: "Designs taxonomies, schemas, and knowledge system structures from use cases"
 meta:
   name: knowledge-architect
   description: |
@@ -30,8 +28,8 @@ meta:
     assistant: 'knowledge-architect can audit the current structure and propose a redesign.'
     <commentary>Taxonomy redesign → knowledge-architect.</commentary>
     </example>
-  model_role: [reasoning, general]
-  tools: []
+model_role: [reasoning, general]
+tools: []
 ---
 
 # Knowledge Architect

@@ -1,6 +1,4 @@
 ---
-name: sst-knowledge-expert
-description: "Tier 4 SST context sink — carries the full γ(3,4) spec, constraint matrix, and edge vocabulary"
 meta:
   name: sst-knowledge-expert
   description: |
@@ -74,8 +72,9 @@ meta:
     <commentary>Model review requires the constraint matrix as a checklist.
     sst-knowledge-expert applies every rule systematically and reports
     pass/fail per rule, not a holistic judgment.</commentary>
-    </example>  model_role: [reasoning, research, general]
-  tools: []
+    </example>
+model_role: [reasoning, research, general]
+tools: []
 ---
 
 # SST Knowledge Expert

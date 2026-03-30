@@ -1,6 +1,4 @@
 ---
-name: knowledge-designer-expert
-description: "Expert methodology consultant for knowledge management; context sink for KM patterns"
 meta:
   name: knowledge-designer-expert
   description: |
@@ -44,8 +42,9 @@ meta:
     <commentary>
     Use knowledge-designer-expert to validate designs before implementation.
     </commentary>
-    </example>  model_role: [reasoning, research, general]
-  tools: []
+    </example>
+model_role: [reasoning, research, general]
+tools: []
 ---
 
 # Knowledge Designer Expert

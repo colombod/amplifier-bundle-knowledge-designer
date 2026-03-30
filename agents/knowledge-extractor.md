@@ -1,6 +1,4 @@
 ---
-name: knowledge-extractor
-description: "Extracts structured knowledge from documents, codebases, conversations, and unstructured text"
 meta:
   name: knowledge-extractor
   description: |
@@ -28,8 +26,8 @@ meta:
     assistant: 'knowledge-extractor will analyze these and produce a structured problem taxonomy.'
     <commentary>Bulk source material with extraction intent → knowledge-extractor.</commentary>
     </example>
-  model_role: [research, general]
-  tools: [tool-web, tool-filesystem, tool-search]
+model_role: [research, general]
+tools: [tool-web, tool-filesystem, tool-search]
 ---
 
 # Knowledge Extractor

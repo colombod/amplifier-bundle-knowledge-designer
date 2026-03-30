@@ -1,6 +1,4 @@
 ---
-name: domain-discoverer
-description: "Two-stage interactive domain discovery agent — surfaces intent, boundaries, focal points, and principles through conversation before SST modeling begins"
 meta:
   name: domain-discoverer
   description: |
@@ -46,8 +44,8 @@ meta:
     <commentary>The domain-discoverer is always the first agent in the knowledge design
     pipeline. It hands off to the domain-scribe, which hands off to the SST modeler.</commentary>
     </example>
-  model_role: [reasoning, general]
-  tools: []
+model_role: [reasoning, general]
+tools: []
 ---
 
 # Domain Discoverer

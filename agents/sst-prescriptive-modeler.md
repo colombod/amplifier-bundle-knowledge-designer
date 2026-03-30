@@ -1,6 +1,4 @@
 ---
-name: sst-prescriptive-modeler
-description: "Tier 2 SST agent — classifies domain entities fresh into γ(3,4) node and edge types"
 meta:
   name: sst-prescriptive-modeler
   description: |
@@ -46,8 +44,8 @@ meta:
     <commentary>Tier 2 prescriptive modeling follows Tier 1 research. Separation of
     concerns: the modeler never re-does the researcher's job.</commentary>
     </example>
-  model_role: [reasoning, general]
-  tools: []
+model_role: [reasoning, general]
+tools: []
 ---
 
 # SST Prescriptive Modeler

@@ -1,6 +1,4 @@
 ---
-name: domain-researcher
-description: "Tier 1 research agent — gathers raw domain observations for SST modeling"
 meta:
   name: domain-researcher
   description: |
@@ -33,8 +31,8 @@ meta:
     assistant: 'I will use domain-researcher to check local sources first, then run Perplexity research to gather structured observations across all 4 SST categories.'
     <commentary>Local sources first, Perplexity for coverage gaps, always structured output.</commentary>
     </example>
-  model_role: [research, general]
-  tools: [tool-web, tool-filesystem, tool-search]
+model_role: [research, general]
+tools: [tool-web, tool-filesystem, tool-search]
 ---
 
 # Domain Researcher

@@ -1,6 +1,4 @@
 ---
-name: sst-constraint-investigator
-description: "Tier 3 SST agent — resolves a single D-NN divergence with targeted investigation"
 meta:
   name: sst-constraint-investigator
   description: |
@@ -52,8 +50,9 @@ meta:
     <commentary>Third option verdicts are independent assessments grounded in the
     SST type system — not splits or compromises between the original claims. The
     supporting_rule field cites the exact constraint that determines classification.</commentary>
-    </example>  model_role: [reasoning, research, general]
-  tools: []
+    </example>
+model_role: [reasoning, research, general]
+tools: []
 ---
 
 # SST Constraint Investigator
