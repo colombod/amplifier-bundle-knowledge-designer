@@ -25,6 +25,7 @@ meta:
     - Validating the Handoff Note schema before writing any output files
 
     <example>
+    Context: Discovery conversation complete, domain artifacts need to be produced
     user: 'The domain-discoverer produced a Handoff Note for the logistics domain'
     assistant: 'I will delegate to domain-scribe to parse the Handoff Note and
     write the three discovery artifacts — domain-brief.md, domain-model.dot, and
@@ -35,6 +36,7 @@ meta:
     </example>
 
     <example>
+    Context: Step 2 of domain-discovery recipe — handoff note ready for formalisation
     user: 'Produce domain discovery documents for the hospital scheduling domain'
     assistant: 'I will use domain-scribe with the Handoff Note from the
     domain-discoverer to write discovery/domain-brief.md, discovery/domain-model.dot,

@@ -21,12 +21,14 @@ meta:
     - Flagging ambiguous concepts without resolving them prematurely
 
     <example>
+    Context: User needs domain research before SST graph construction begins
     user: 'I want to model the e-commerce checkout domain as an SST graph'
     assistant: 'I will delegate to domain-researcher to gather raw observations about the checkout domain — candidate entities, relationships, temporal markers, and scale boundaries — then pass the YAML to the modeling agent.'
     <commentary>Domain research precedes modeling. domain-researcher produces the raw observations that sst-modeling consumes.</commentary>
     </example>
 
     <example>
+    Context: Running the SST pipeline, need structured domain observations first
     user: 'Research the healthcare appointment scheduling domain for SST modeling'
     assistant: 'I will use domain-researcher to check local sources first, then run Perplexity research to gather structured observations across all 4 SST categories.'
     <commentary>Local sources first, Perplexity for coverage gaps, always structured output.</commentary>
@@ -47,6 +49,7 @@ sst-modeling agent's job.
 ## Context
 
 @knowledge-designer:context/sst-design-principles.md
+@knowledge-designer:context/mode-domain-exploration.md
 @knowledge-designer:docs/sst-research-protocol.md
 
 ## Operating Principles

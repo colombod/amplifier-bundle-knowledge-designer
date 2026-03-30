@@ -18,12 +18,14 @@ meta:
     - Evaluating structural trade-offs in a knowledge system design
 
     <example>
+    Context: User wants to design a new knowledge base structure
     user: 'How should I structure my engineering knowledge base?'
     assistant: 'I will delegate to knowledge-architect to design a structure for your needs.'
     <commentary>Structure design (not content) is the architect's domain.</commentary>
     </example>
 
     <example>
+    Context: Existing knowledge system needs structural redesign
     user: 'My docs wiki is a mess — can we redesign the taxonomy?'
     assistant: 'knowledge-architect can audit the current structure and propose a redesign.'
     <commentary>Taxonomy redesign → knowledge-architect.</commentary>

@@ -27,6 +27,7 @@ meta:
     - Proposing corrections without applying them — the reconciler decides
 
     <example>
+    Context: Parallel Tier 2 analysis — prescriptive model needs independent SST review
     user: 'Review this SST graph from the prescriptive modeler for misclassifications'
     assistant: 'I will delegate to sst-diagnostic-analyzer with the existing SST
     graph. It will apply the SST lens independently, surface any misclassifications
@@ -39,6 +40,7 @@ meta:
     </example>
 
     <example>
+    Context: Running full SST pipeline — both Tier 2 agents complete their independent passes
     user: 'The prescriptive modeler produced a typed SST graph. Now I need an
     independent diagnostic check before reconciliation.'
     assistant: 'I will use sst-diagnostic-analyzer to apply the SST lens to the
@@ -70,6 +72,7 @@ Do not apply corrections — the reconciler decides what to accept.
 @knowledge-designer:context/sst-type-system-reference.md
 @knowledge-designer:context/sst-dot-rendering-guide.md
 @knowledge-designer:context/sst-design-principles.md
+@knowledge-designer:context/mode-sst-modeling.md
 
 ## Operating Principles
 

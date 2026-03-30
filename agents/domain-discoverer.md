@@ -26,6 +26,7 @@ meta:
     - Producing a structured JSON Handoff Note to pass to the domain-scribe
 
     <example>
+    Context: User wants to define their domain before starting an SST knowledge system
     user: 'I want to build a knowledge system for the logistics domain'
     assistant: 'I will delegate to domain-discoverer to conduct the two-stage domain
     discovery interview — first surfacing intent, boundaries, focal points, and principles
@@ -37,6 +38,7 @@ meta:
     </example>
 
     <example>
+    Context: User has a domain in mind and needs guided discovery before SST modeling
     user: 'Help me design an SST knowledge graph for hospital appointment scheduling'
     assistant: 'I will use domain-discoverer to interview the user about the appointment
     scheduling domain — Stage 1 for domain-neutral narration, Stage 2 for SST orientation

@@ -27,6 +27,7 @@ meta:
     - Writing dissent notes for contested verdicts
 
     <example>
+    Context: D-NN divergence from reconciler needs targeted investigation
     user: 'D-NN-001 is disputed: prescriptive says Event, diagnostic says Concept. Investigate.'
     assistant: 'I will delegate to sst-constraint-investigator with D-NN-001. It will
     evaluate both claims against the full SST type system, apply the evidence hierarchy,
@@ -40,6 +41,7 @@ meta:
     </example>
 
     <example>
+    Context: D-NN cannot be cleanly resolved — a third classification option may be needed
     user: 'D-NN-003 cannot be cleanly resolved as either prescriptive or diagnostic
     claim. Both seem partially right. What is the verdict?'
     assistant: 'I will use sst-constraint-investigator for D-NN-003. A third option is
@@ -73,6 +75,7 @@ the verdict. Do not investigate multiple D-NN items in a single session.
 @knowledge-designer:docs/sst-edge-semantics.md
 @knowledge-designer:docs/sst-reconciliation-protocol.md
 @knowledge-designer:context/sst-design-principles.md
+@knowledge-designer:context/mode-disambiguation.md
 
 ## Operating Principles
 

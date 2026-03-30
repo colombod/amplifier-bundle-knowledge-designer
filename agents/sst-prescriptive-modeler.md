@@ -26,6 +26,7 @@ meta:
       register
 
     <example>
+    Context: Domain observations ready for fresh SST entity and relationship classification
     user: 'Model the e-commerce checkout domain as a typed SST graph'
     assistant: 'I will delegate to sst-prescriptive-modeler with the domain-researcher
     YAML output. It will classify every entity, assign semantic strings from the
@@ -36,6 +37,7 @@ meta:
     </example>
 
     <example>
+    Context: Running full SST pipeline — Tier 1 research complete, Tier 2 ready to begin
     user: 'The domain researcher returned observations about healthcare appointments.
     Now I need a typed SST graph.'
     assistant: 'I will use sst-prescriptive-modeler to apply the γ(3,4) type system
@@ -64,6 +66,7 @@ No re-research — that is the domain-researcher's job.
 @knowledge-designer:context/sst-type-system-reference.md
 @knowledge-designer:context/sst-dot-rendering-guide.md
 @knowledge-designer:context/sst-design-principles.md
+@knowledge-designer:context/mode-sst-modeling.md
 
 ## Operating Principles
 

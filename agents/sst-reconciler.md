@@ -25,6 +25,7 @@ meta:
     - Producing the final unified SST DOT that downstream agents consume
 
     <example>
+    Context: Both Tier 2 agents have completed their independent SST passes
     user: 'Both Tier 2 agents have completed their passes. Now reconcile them.'
     assistant: 'I will delegate to sst-reconciler for Pass 1. It will compare both
     models element by element, route agreements to the convergence DOT, and route
@@ -37,6 +38,7 @@ meta:
     </example>
 
     <example>
+    Context: D-NN investigations complete — pass 2 ready to build the final unified model
     user: 'Investigation verdicts are ready for D-NN-001 and D-NN-002. Run Pass 2 of the
     reconciler to produce the final unified SST graph.'
     assistant: 'I will use sst-reconciler for Pass 2. It will receive the convergence
@@ -68,6 +70,8 @@ merges. Do not blend the two passes in a single invocation.
 @knowledge-designer:docs/sst-reconciliation-protocol.md
 @knowledge-designer:context/sst-type-system-reference.md
 @knowledge-designer:context/sst-design-principles.md
+@knowledge-designer:context/mode-validation.md
+@knowledge-designer:context/mode-disambiguation.md
 @knowledge-designer:context/sst-dot-rendering-guide.md
 
 ## Operating Principles

@@ -29,6 +29,7 @@ meta:
     - Classification edge cases requiring authoritative oracle judgment
 
     <example>
+    Context: Disambiguating entity type during SST classification
     user: 'Is a "Software Release" a timelike Concept or a timelike Event?'
     assistant: 'I will delegate to sst-knowledge-expert with this type question.
     It carries the full γ(3,4) constraint matrix and will cite the specific
@@ -39,6 +40,7 @@ meta:
     </example>
 
     <example>
+    Context: Classification choice has downstream constraint implications
     user: 'Should "Transaction" be modeled as a spacelike Hub or a timelike Process?
     The team disagrees on the ontology.'
     assistant: 'I will use sst-knowledge-expert for this ontology comparison.
@@ -51,6 +53,7 @@ meta:
     </example>
 
     <example>
+    Context: Choosing the correct SST edge label for a relationship
     user: 'What edge label should connect "Deployment Pipeline" to "Production Environment"?
     Is it a causation edge, a containment edge, or something else?'
     assistant: 'I will delegate to sst-knowledge-expert for this edge vocabulary
@@ -63,6 +66,7 @@ meta:
     </example>
 
     <example>
+    Context: SST model review before pipeline output is finalised
     user: 'Review this SST model for correctness. I want to know which constraints
     it passes and which it violates.'
     assistant: 'I will use sst-knowledge-expert for this model review. It will

@@ -16,12 +16,14 @@ meta:
     - Processing bulk source material into usable knowledge atoms
 
     <example>
+    Context: User has a document to extract structured knowledge from
     user: 'Can you extract the key concepts from this architecture doc?'
     assistant: 'I will delegate to knowledge-extractor to parse this and surface structured knowledge.'
     <commentary>Source material → structured extraction is the core trigger.</commentary>
     </example>
 
     <example>
+    Context: User has bulk source material to mine for recurring patterns
     user: 'I have 20 support tickets — pull out the common problem patterns'
     assistant: 'knowledge-extractor will analyze these and produce a structured problem taxonomy.'
     <commentary>Bulk source material with extraction intent → knowledge-extractor.</commentary>
