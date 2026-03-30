@@ -1,6 +1,6 @@
 digraph sst_concept_model {
     // Graph attributes
-    label="SST \u03b3(3,4) Concept Model \u2014 Node Types, Edge Types, and Constraints";
+    label="SST γ(3,4) Concept Model — Node Types, Edge Types, and Constraints";
     labelloc=t;
     fontname="Helvetica";
     fontsize=16;
@@ -18,7 +18,7 @@ digraph sst_concept_model {
     // SST Node Types: Events (ellipse, solid)
     // =================================================================
     subgraph cluster_events {
-        label="Events (e) \u2014 processes, actions, changes";
+        label="Events (e) — processes, actions, changes";
         style=filled;
         color="#90CAF9";
         fillcolor="#E3F2FD";
@@ -35,7 +35,7 @@ digraph sst_concept_model {
     // SST Node Types: Things (box, solid)
     // =================================================================
     subgraph cluster_things {
-        label="Things (t) \u2014 persistent objects, artifacts";
+        label="Things (t) — persistent objects, artifacts";
         style=filled;
         color="#81C784";
         fillcolor="#E8F5E9";
@@ -52,7 +52,7 @@ digraph sst_concept_model {
     // SST Node Types: Concepts (hexagon, dashed)
     // =================================================================
     subgraph cluster_concepts {
-        label="Concepts (c) \u2014 abstract ideas, categories";
+        label="Concepts (c) — abstract ideas, categories";
         style=filled;
         color="#CE93D8";
         fillcolor="#F3E5F5";
@@ -106,7 +106,7 @@ digraph sst_concept_model {
     // Constraint Matrix: Forbidden Combinations
     // =================================================================
     subgraph cluster_constraints {
-        label="Constraint Matrix \u2014 Forbidden";
+        label="Constraint Matrix — Forbidden";
         style=filled;
         color="#E57373";
         fillcolor="#FFEBEE";
@@ -115,15 +115,15 @@ digraph sst_concept_model {
 
         forbidden1 [shape=note, style="filled,dashed", fillcolor="#FFCDD2",
                     color="#E57373", fontcolor="#C62828", fontsize=10,
-                    label="  \u2717 Thing \u2192 LEADS_TO \u2192 *  \n  (Things don't cause events)  "];
+                    label="  ✗ Thing → LEADS_TO → *  \n  (Things don't cause events)  "];
 
         forbidden2 [shape=note, style="filled,dashed", fillcolor="#FFCDD2",
                     color="#E57373", fontcolor="#C62828", fontsize=10,
-                    label="  \u2717 Thing \u2192 EXPRESSES \u2192 Thing  \n  (Attributes target Concepts)  "];
+                    label="  ✗ Thing → EXPRESSES → Thing  \n  (Attributes target Concepts)  "];
 
         forbidden3 [shape=note, style="filled,dashed", fillcolor="#FFCDD2",
                     color="#E57373", fontcolor="#C62828", fontsize=10,
-                    label="  \u2717 Concept \u2192 CONTAINS \u2192 *  \n  (Concepts don't contain)  "];
+                    label="  ✗ Concept → CONTAINS → *  \n  (Concepts don't contain)  "];
 
         { rank=same; forbidden1; forbidden2; forbidden3; }
     }

@@ -30,21 +30,21 @@ digraph agent_context_connections {
         ag_diagnostic    [label="sst-diagnostic-analyzer\n(Tier 2)", fillcolor="#FFF59D"];
         ag_reconciler    [label="sst-reconciler\n(Tier 3)", fillcolor="#C8E6C9"];
         ag_investigator  [label="sst-constraint-investigator\n(Tier 3)", fillcolor="#C8E6C9"];
-        ag_expert        [label="sst-knowledge-expert\n(Tier 4 \u2014 context sink)", fillcolor="#FFCC80"];
+        ag_expert        [label="sst-knowledge-expert\n(Tier 4 — context sink)", fillcolor="#FFCC80"];
     }
 
     // ═════════════════════════════════════════════════════════════
     // Top-right: docs/ (heavy reference, loaded on-demand)
     // ═════════════════════════════════════════════════════════════
     subgraph cluster_docs {
-        label="docs/ \u2014 heavy reference (loaded on-demand)";
+        label="docs/ — heavy reference (loaded on-demand)";
         style="filled,dashed";
         color="#FFB74D";
         fillcolor="#FFF3E0";
         fontname="Helvetica";
         fontsize=11;
 
-        doc_typesys   [label="sst-type-system.md\n(full \u03b3(3,4) spec)", fillcolor="#FFE0B2"];
+        doc_typesys   [label="sst-type-system.md\n(full γ(3,4) spec)", fillcolor="#FFE0B2"];
         doc_edges     [label="sst-edge-semantics.md\n(semantic labels)", fillcolor="#FFE0B2"];
         doc_dot       [label="sst-dot-renderer.md\n(shape vocabulary)", fillcolor="#FFE0B2"];
         doc_research  [label="sst-research-protocol.md", fillcolor="#FFE0B2"];
@@ -55,7 +55,7 @@ digraph agent_context_connections {
     // Middle-right: context/ (loaded by agents)
     // ═════════════════════════════════════════════════════════════
     subgraph cluster_context {
-        label="context/ \u2014 loaded by agents";
+        label="context/ — loaded by agents";
         style=filled;
         color="#81C784";
         fillcolor="#E8F5E9";
@@ -72,7 +72,7 @@ digraph agent_context_connections {
     // Bottom-right: modes (context/ phase instructions)
     // ═════════════════════════════════════════════════════════════
     subgraph cluster_modes {
-        label="modes (context/ \u2014 phase instructions)";
+        label="modes (context/ — phase instructions)";
         style=filled;
         color="#F48FB1";
         fillcolor="#FCE4EC";
