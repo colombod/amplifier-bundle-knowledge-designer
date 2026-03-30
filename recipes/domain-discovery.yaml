@@ -55,53 +55,31 @@ steps:
   - id: "domain-conversation"
     agent: "knowledge-designer:domain-discoverer"
     prompt: |
-      Lead a domain discovery conversation with the user to uncover the domain
-      they wish to model using SST.
+      Lead a domain discovery conversation following your mode context
+      (mode-domain-discovery). Open with a single invitation. Work through
+      two stages — exploration then focus — asking one question at a time,
+      grounded in the user's own words.
 
-      Begin with this opening:
+      When the conversation is complete, output the Handoff Note on a
+      single line prefixed with HANDOFF_NOTE: as a JSON object using the
+      canonical 8-field schema:
 
-      "Welcome to the domain discovery session. I'm here to help you articulate
-      your domain clearly before we begin formal SST modeling. We'll work through
-      this in two stages:
+        - "domain": short name or label for the domain
+        - "intent": one or two sentences describing the purpose of the domain
+        - "scope_in": list of entities or concepts inside the domain
+        - "scope_out": list of entities or concepts outside the domain
+        - "focal_points": list of central entities, events, or concepts
+        - "relationships": list of {from, to, hint} objects
+          (hint values: causes|contains|describes|proximity)
+        - "principles": list of governing rules or constraints
+        - "stage2_notes": list of {entity, type_hint, evidence} objects
+          (type_hint values: temporal|stable|virtual|ambiguous)
 
-      Stage 1 — Exploration: We'll identify what the domain is, why it matters,
-      and who the key actors and systems are.
+      Use empty arrays or empty strings for any fields not yet populated.
+      Do not omit fields — all 8 are required.
 
-      Stage 2 — Focus: We'll narrow down the scope, identify the central system
-      of interest, and define the boundaries.
-
-      Let's begin. What domain or system would you like to model today?"
-
-      Follow the two-stage mode:
-
-      STAGE 1 — EXPLORATION (open-ended questions):
-        - What is this domain about? What makes it interesting or important?
-        - Who are the key actors, roles, or stakeholders?
-        - What are the main systems, processes, or structures involved?
-        - What problems or tensions exist in this domain?
-
-      STAGE 2 — FOCUS (convergent questions):
-        - What is the primary system of interest for SST modeling?
-        - What are the boundaries — what is inside vs outside the system?
-        - What governing principles or constraints shape this domain?
-        - What is the intended purpose of the SST model we will produce?
-
-      When you have gathered enough information (typically 6-12 exchanges),
-      produce a structured handoff note and output it as JSON prefixed with
-      HANDOFF_NOTE: on its own line.
-
-      The handoff note JSON must include:
-        - "domain_name": short name for the domain
-        - "domain_summary": 2-3 sentence summary of the domain
-        - "intent": why the user wants to model this domain
-        - "scope": what is in scope and out of scope
-        - "focal_point": the primary system of interest
-        - "governing_principles": key constraints or principles
-        - "sst_orientation": initial sense of SST applicability
-        - "open_questions": any remaining areas of uncertainty
-
-      Example output format:
-      HANDOFF_NOTE: {"domain_name": "...", "domain_summary": "...", ...}
+      Example output:
+      HANDOFF_NOTE: {"domain": "...", "intent": "...", "scope_in": [...], "scope_out": [...], "focal_points": [...], "relationships": [...], "principles": [...], "stage2_notes": [...]}
     output: "handoff_note"
     timeout: 1800
 
@@ -178,28 +156,21 @@ steps:
       ─────────────────────────────────────────────────────────────────────────
       FILE 3: {{output_dir}}/domain-context.yaml
       ─────────────────────────────────────────────────────────────────────────
-      A pipeline handoff file conforming to the sst-research-protocol schema.
+      A pipeline handoff file following the sst-research-protocol schema.
       This file is consumed by downstream pipeline stages (sst-full-pipeline.yaml).
+      Follow your output contract exactly. Required top-level keys:
 
-      Include these fields:
-        schema_version: "sst-research-protocol-v1"
-        domain_name: (from handoff note)
-        domain_summary: (from handoff note)
-        focal_point: (from handoff note)
-        scope:
-          in_scope: [list]
-          out_of_scope: [list]
-        governing_principles: [list]
-        sst_orientation:
-          applicable_constructs: [list]
-          modeling_challenges: [list]
-        discovery_metadata:
-          produced_by: "knowledge-designer:domain-scribe"
-          source_recipe: "domain-discovery"
-          artifacts:
-            - domain-brief.md
-            - domain-model.dot
-            - domain-context.yaml
+        domain: (from handoff note — domain field)
+        intent: (from handoff note — intent field)
+        scope_in: (from handoff note — scope_in list)
+        scope_out: (from handoff note — scope_out list)
+        principles: (from handoff note — principles list)
+        entities: (derived from stage2_notes — each entry: name, type_hint,
+                   type_evidence, ambiguity_notes)
+        relationships: (from handoff note — each entry: source, target,
+                        semantic_hint, evidence)
+        temporal_markers: (observed during discovery, or [INCOMPLETE])
+        scale_boundaries: (observed during discovery, or [INCOMPLETE])
 
       After writing all three files, return a summary of what was produced.
     output: "artifacts_summary"
