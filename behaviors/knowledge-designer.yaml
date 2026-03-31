@@ -41,6 +41,8 @@ agents:
     - knowledge-designer:sst-constraint-investigator
     # SST expert context sink (Tier 4)
     - knowledge-designer:sst-knowledge-expert
+    # Grounding quality gate (all pipeline phases)
+    - knowledge-designer:grounding-verifier
 
 context:
   include:

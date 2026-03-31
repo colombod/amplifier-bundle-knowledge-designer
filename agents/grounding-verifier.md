@@ -36,7 +36,7 @@ meta:
     are quarantined, not deleted.</commentary>
     </example>
 model_role: [reasoning, critique, general]
-tools: []
+tools: [tool-filesystem]
 ---
 
 # Grounding Verifier
