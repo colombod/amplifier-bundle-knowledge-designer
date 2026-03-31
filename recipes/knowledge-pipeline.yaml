@@ -169,6 +169,49 @@ stages:
         parse_json: true
         timeout: 900
 
+      - id: "capture-evidence-pool"
+        agent: "knowledge-designer:domain-researcher"
+        prompt: |
+          Review the raw research observations below and produce a compact evidence
+          pool for use by downstream verification steps.
+
+          Research Observations:
+          {{research_observations}}
+
+          Discovery artifacts directory: {{discovery_output_dir}}
+          Domain name: {{domain_name}}
+
+          Step 1 — Evidence Pool
+          ----------------------
+          Produce a JSON array of source objects capturing the key evidence from
+          the research. Each object must have exactly these fields:
+            - "type": evidence type — one of "direct_evidence", "supported_inference",
+              or "logical_implication"
+            - "ref": short reference label (e.g. entity name, document, observation ID)
+            - "quote": a concise direct quote or paraphrase from the research
+
+          Step 2 — Research Observations DOT File
+          -----------------------------------------
+          Write a DOT graph file to: {{discovery_output_dir}}/research-observations.dot
+
+          The DOT file must visualise the evidence pool with a grounding tier colour
+          legend. Use these fill colours for nodes:
+            - Green      (#4CAF50)  for "direct_evidence"    nodes
+            - Amber      (#FF9800)  for "supported_inference" nodes
+            - Red-orange (#FF5722)  for "logical_implication" nodes
+
+          Include a legend subgraph clearly labelled with the three tier names and
+          their corresponding colours.
+
+          Step 3 — Return JSON
+          ---------------------
+          Return ONLY a JSON object with exactly two keys:
+            - "evidence_pool": the array of source objects from Step 1
+            - "dot_path": the path where you wrote the DOT file (string)
+        output: "evidence_pool"
+        parse_json: true
+        timeout: 600
+
   # ---------------------------------------------------------------------------
   # Stage 2: Dual Modeling + Gate 1
   # ---------------------------------------------------------------------------
