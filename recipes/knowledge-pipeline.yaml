@@ -158,7 +158,10 @@ stages:
       prompt: |
         === DOMAIN REVIEW COMPLETE ===
 
-        The discovery artifacts have been read and summarised.
+        The discovery artifacts have been read, summarised, and grounding-verified.
+        Grounding verification: {{discovery_verification.quarantined_count}} elements quarantined.
+        Grounding map: {{discovery_output_dir}}/discovery-grounding.dot
+        Full quarantine register: quarantine-register.yaml
 
         Review the domain summary above and confirm it accurately represents
         the domain you want to model. Pay particular attention to:
@@ -430,7 +433,12 @@ stages:
         === DUAL MODELING COMPLETE ===
 
         Both the prescriptive SST model and the diagnostic analysis have been
-        produced. The D-NN divergence candidates are listed in the diagnostic
+        produced and grounding-verified.
+        Grounding verification: {{modeling_verification_pass2.audited_count}} elements audited,
+        {{modeling_verification_pass2.quarantined_count}} quarantined.
+        Quarantine register: quarantine-register.yaml
+        Model grounding map: modeling-grounding.dot
+        The D-NN divergence candidates are listed in the diagnostic
         analysis above.
 
         Review the D-NN candidates and decide which divergences to investigate
@@ -632,7 +640,12 @@ stages:
       prompt: |
         === RECONCILIATION COMPLETE ===
 
-        The final unified SST model has been produced. Review:
+        The final unified SST model has been produced and grounding-verified.
+        Grounding verification: {{reconciliation_verification.quarantined_count}} elements quarantined.
+        Grounding map: {{reconciliation_dot_path}}
+        Full quarantine register: quarantine-register.yaml
+
+        Review:
           - The verified_dot graph for structural correctness
           - The resolution_log to confirm each D-NN was resolved as expected
           - The unresolved list for any outstanding divergences
