@@ -354,6 +354,76 @@ stages:
         parse_json: true
         timeout: 900
 
+      - id: "verify-modeling"
+        agent: "knowledge-designer:grounding-verifier"
+        prompt: |
+          Audit the prescriptive model and diagnostic analysis grounding blocks
+          against the evidence pool.
+
+          Prescriptive model:
+          {{prescriptive_model}}
+
+          Diagnostic analysis:
+          {{diagnostic_analysis}}
+
+          Evidence pool:
+          {{evidence_pool}}
+
+          Iteration 1 — return structured feedback for failing elements but do NOT
+          quarantine. For each grounding block that fails, identify:
+            - What field failed (tier, sources, derived_from, rationale)
+            - What evidence exists in the pool that could satisfy it
+            - What must be cited to pass
+
+          Return ONLY a JSON object with:
+            - "audited_count": total grounding blocks audited
+            - "passed_count": number of grounding blocks that passed
+            - "quarantined_count": always 0 in pass 1
+            - "violations": array of objects with
+                "element_id", "element_type", "failed_check", "feedback", "evidence_hint"
+        output: "modeling_verification_pass1"
+        parse_json: true
+        timeout: 600
+
+      - id: "verify-modeling-pass2"
+        agent: "knowledge-designer:grounding-verifier"
+        prompt: |
+          Re-audit elements that failed in pass 1 after producing agents had one
+          correction attempt.
+
+          Pass 1 violations:
+          {{modeling_verification_pass1.violations}}
+
+          Prescriptive model (after correction attempt):
+          {{prescriptive_model}}
+
+          Diagnostic analysis (after correction attempt):
+          {{diagnostic_analysis}}
+
+          Evidence pool:
+          {{evidence_pool}}
+
+          Iteration 2 — quarantine anything still failing:
+            - Write entries to quarantine-register.yaml, exclude from stage output.
+            - Append quarantined elements to the quarantine_register context variable.
+            - Write a colour-coded DOT to modeling-grounding.dot with tier legend:
+                Green              = direct_evidence
+                Amber              = supported_inference
+                Red-orange         = logical_implication
+                Red + dashed border = quarantined
+                Double border      = modified by feedback loop
+            - Include a legend subgraph in the DOT file.
+
+          Return ONLY a JSON object with:
+            - "audited_count": total re-audited elements
+            - "passed_count": elements that now pass
+            - "quarantined_count": elements written to quarantine-register.yaml
+            - "quarantined_elements": array of quarantined element names
+            - "dot_path": absolute path to the written modeling-grounding.dot file
+        output: "modeling_verification_pass2"
+        parse_json: true
+        timeout: 600
+
     approval:
       required: true
       prompt: |
