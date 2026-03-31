@@ -1,0 +1,361 @@
+# =============================================================================
+# Grounding Refinement — Targeted Quarantine Remediation
+# =============================================================================
+#
+# Standalone recipe for remediating quarantined elements produced by the
+# grounding-verifier pass in the knowledge-pipeline. Operates on a quarantine
+# register file and iterates up to two verification passes per element.
+#
+# Requires agents (knowledge-designer bundle):
+#   - knowledge-designer:sst-reconciler
+#   - knowledge-designer:domain-researcher
+#   - knowledge-designer:grounding-verifier
+#
+# Usage:
+#   amplifier run "execute grounding-refinement.yaml with \
+#     quarantine_register_path='quarantine-register.yaml' \
+#     model_path='sst-model.yaml' \
+#     domain_context_path='discovery/domain-context.yaml'"
+#
+#   With additional evidence pool:
+#   amplifier run "execute grounding-refinement.yaml with \
+#     quarantine_register_path='quarantine-register.yaml' \
+#     model_path='sst-model.yaml' \
+#     domain_context_path='discovery/domain-context.yaml' \
+#     evidence_pool='research/evidence.yaml'"
+#
+# Context variables:
+#   - quarantine_register_path (required): Path to quarantine register YAML
+#   - model_path (required): Path to canonical SST model file
+#   - domain_context_path (required): Path to domain context YAML
+#   - evidence_pool (optional): Additional evidence pool file path
+#   - _approval_message (runtime): Set by approval gates; drives decisions
+#
+# Gate behaviour:
+#   - Gate 1 (after load-and-present): User annotates each quarantined element
+#     with: supply evidence, name agent to consult, permanently exclude, or skip.
+#     Default: "skip" (all elements skipped, no remediation attempted).
+#   - Gate 2 (after model-update): User accepts the updated model or describes
+#     further refinements. Default: "done".
+#
+# Design notes:
+#   - Two-pass verification: pass 1 for supply/agent elements; pass 2 re-audits
+#     only those that failed pass 1. Elements still failing after pass 2 remain
+#     quarantined with incremented correction_attempts.
+#   - Excluded elements are permanently marked status: excluded and removed from
+#     future quarantine runs.
+#   - This recipe does NOT re-run the full knowledge-pipeline. It is an additive
+#     remediation step that modifies the quarantine register and model in-place.
+#
+# =============================================================================
+# CHANGELOG
+# =============================================================================
+#
+# v1.0.0 (2026-03-31):
+#   - Initial implementation (Phase 3)
+#   - Four-stage pipeline: load-and-present, targeted-research,
+#     re-verification, model-update
+#   - Two-pass grounding audit with feedback loop
+#   - DOT diagram regeneration with grounding legend
+#
+# =============================================================================
+
+name: "grounding-refinement"
+description: "Targeted remediation of quarantined elements"
+version: "1.0.0"
+tags: ["sst", "grounding", "quarantine", "remediation", "staged"]
+
+context:
+  quarantine_register_path: "quarantine-register.yaml"  # Required
+  model_path: ""            # Required: path to canonical SST model file
+  domain_context_path: ""   # Required: path to domain context YAML
+  _approval_message: "proceed"  # Runtime: set by approval gates
+  evidence_pool: ""          # Optional: additional evidence pool file path
+
+stages:
+  # ---------------------------------------------------------------------------
+  # Stage 1: Load and Present Quarantined Elements
+  # ---------------------------------------------------------------------------
+  - name: "load-and-present"
+    steps:
+      - id: "load-register"
+        agent: "knowledge-designer:sst-reconciler"
+        prompt: |
+          Load the quarantine register from the path below and produce a
+          structured summary table of all entries with status=quarantined.
+
+          Quarantine Register Path: {{quarantine_register_path}}
+
+          For each quarantined entry, extract and format the following fields:
+          - id: Quarantine Record ID (QR-NNN)
+          - element_id: The SST element identifier
+          - claim: The grounding claim that failed verification
+          - failure_reason: Why the claim failed grounding audit
+          - correction_attempts: Number of previous correction attempts
+
+          Return a JSON object with key "quarantine_summary" containing:
+          - "total_quarantined": integer count
+          - "entries": array of objects with the fields above, sorted by id
+
+          Also return a human-readable markdown table for display.
+        output: "quarantine_summary"
+        timeout: 300
+
+    approval:
+      required: true
+      prompt: |
+        === QUARANTINED ELEMENTS REVIEW ===
+
+        The quarantine register has been loaded. Below are all elements
+        currently quarantined (status=quarantined):
+
+        {{quarantine_summary}}
+
+        For each element, please annotate your decision using this format
+        in your approval message (one entry per line):
+
+          QR-001: supply | "Reference: <source URL or citation>"
+          QR-002: agent  | "knowledge-designer:domain-researcher"
+          QR-003: exclude
+          QR-004: skip
+
+        Actions:
+          supply  — You are providing direct evidence (cite source or text)
+          agent   — Name an agent to consult for evidence gathering
+          exclude — Permanently exclude this element from the model
+          skip    — Take no action; element remains quarantined
+
+        Any QR-IDs not mentioned default to: skip
+
+        Approve with your annotations to continue targeted remediation.
+      default: "skip"
+      timeout: 600
+
+  # ---------------------------------------------------------------------------
+  # Stage 2: Targeted Research
+  # ---------------------------------------------------------------------------
+  - name: "targeted-research"
+    steps:
+      - id: "annotate-selections"
+        agent: "knowledge-designer:sst-reconciler"
+        prompt: |
+          Parse the user's approval message below and extract decisions
+          for each quarantine record ID.
+
+          Approval Message:
+          {{_approval_message}}
+
+          Quarantine Summary:
+          {{quarantine_summary}}
+
+          Parse the approval message to identify each QR-ID and its action.
+          For any QR-ID not mentioned, default action is "skip".
+
+          Return ONLY a JSON array (key "user_decisions") where each entry is:
+          {
+            "qr_id": "QR-NNN",
+            "action": "supply" | "agent" | "exclude" | "skip",
+            "value": "<evidence string, agent name, or null>"
+          }
+
+          Include ALL quarantined QR-IDs from the summary, including skipped ones.
+        output: "user_decisions"
+        timeout: 300
+
+      - id: "targeted-research"
+        agent: "knowledge-designer:domain-researcher"
+        prompt: |
+          Gather targeted evidence for quarantined elements based on the
+          user decisions below.
+
+          User Decisions:
+          {{user_decisions}}
+
+          Quarantine Summary:
+          {{quarantine_summary}}
+
+          Domain Context Path: {{domain_context_path}}
+          Evidence Pool: {{evidence_pool}}
+
+          For each decision where action="supply":
+          - Validate the provided reference or evidence text
+          - Confirm it is a legitimate grounding source for the claim
+
+          For each decision where action="agent":
+          - Invoke the named agent to gather domain evidence
+          - Collect the response as supporting evidence for the element
+
+          For decisions where action="exclude" or action="skip":
+          - Do NOT gather evidence; record as no-action
+
+          Return a JSON object with key "refinement_evidence_pool":
+          - "evidence_gathered": array of objects, one per supply/agent element:
+            {
+              "qr_id": "QR-NNN",
+              "element_id": "<element ID>",
+              "evidence_type": "supplied" | "agent_gathered",
+              "evidence_text": "<gathered or validated evidence>",
+              "source": "<reference or agent name>"
+            }
+          - "no_action": array of QR-IDs with action=exclude or action=skip
+        output: "refinement_evidence_pool"
+        timeout: 900
+
+  # ---------------------------------------------------------------------------
+  # Stage 3: Re-verification (Two-Pass Grounding Audit)
+  # ---------------------------------------------------------------------------
+  - name: "re-verification"
+    steps:
+      - id: "verify-refined"
+        agent: "knowledge-designer:grounding-verifier"
+        prompt: |
+          Re-audit all quarantined elements where action=supply or action=agent
+          using the newly gathered evidence.
+
+          This is Iteration 1 of the 2-iteration feedback loop.
+
+          Refinement Evidence Pool:
+          {{refinement_evidence_pool}}
+
+          User Decisions:
+          {{user_decisions}}
+
+          Quarantine Summary:
+          {{quarantine_summary}}
+
+          Domain Context Path: {{domain_context_path}}
+
+          For each element in refinement_evidence_pool.evidence_gathered:
+          1. Apply the grounding audit against the provided evidence
+          2. Verify the grounding claim can be supported by direct_evidence,
+             supported_inference, or logical_implication
+          3. Assign a grounding level: direct_evidence | supported_inference |
+             logical_implication | unverifiable
+
+          Return a JSON object with key "refinement_verification_pass1":
+          - "passed": array of QR-IDs that now meet grounding standards
+          - "failed": array of objects for elements that still fail:
+            {
+              "qr_id": "QR-NNN",
+              "element_id": "<element ID>",
+              "failure_reason": "<why it still fails>",
+              "evidence_quality": "<assessment of provided evidence>"
+            }
+          - "grounding_assignments": array of {qr_id, grounding_level} for passed
+        output: "refinement_verification_pass1"
+        timeout: 600
+
+      - id: "verify-refined-pass2"
+        agent: "knowledge-designer:grounding-verifier"
+        prompt: |
+          Re-audit only the elements that failed pass 1. This is the final
+          iteration (iteration 2 of 2). No further feedback loop follows.
+          Elements that still fail after this pass remain quarantined.
+
+          Pass 1 Failures:
+          {{refinement_verification_pass1.failed}}
+
+          Refinement Evidence Pool:
+          {{refinement_evidence_pool}}
+
+          Domain Context Path: {{domain_context_path}}
+
+          Apply a thorough second-pass grounding audit for each failed element.
+          Consider whether any available evidence — even indirect — can support
+          a logical_implication grounding level.
+
+          Return a JSON object with key "refinement_verification_pass2":
+          - "passed": array of QR-IDs that now meet grounding standards
+          - "still_failing": array of objects for elements that still cannot
+            be grounded:
+            {
+              "qr_id": "QR-NNN",
+              "element_id": "<element ID>",
+              "final_failure_reason": "<definitive reason cannot be grounded>"
+            }
+          - "grounding_assignments": array of {qr_id, grounding_level} for passed
+
+          Elements in still_failing MUST be quarantined again in the model-update
+          stage with incremented correction_attempts. No further evidence pass.
+        output: "refinement_verification_pass2"
+        timeout: 600
+
+  # ---------------------------------------------------------------------------
+  # Stage 4: Model Update
+  # ---------------------------------------------------------------------------
+  - name: "model-update"
+    steps:
+      - id: "update-model"
+        agent: "knowledge-designer:sst-reconciler"
+        prompt: |
+          Apply all remediation outcomes to the canonical SST model and
+          produce an updated quarantine register and DOT diagram.
+
+          Model Path: {{model_path}}
+          Quarantine Register Path: {{quarantine_register_path}}
+
+          Pass 1 Verification Results:
+          {{refinement_verification_pass1}}
+
+          Pass 2 Verification Results:
+          {{refinement_verification_pass2}}
+
+          User Decisions:
+          {{user_decisions}}
+
+          Perform the following operations:
+
+          1. PROMOTE resolved elements (passed in pass 1 or pass 2):
+             - Remove from quarantine register
+             - Add verified grounding block to canonical model with evidence
+             - Set status: resolved
+
+          2. EXCLUDE permanently excluded elements (action=exclude):
+             - Set status: excluded in quarantine register
+             - Remove from canonical model with a note
+
+          3. RE-QUARANTINE still-failing elements:
+             - Increment correction_attempts in quarantine register
+             - Keep status: quarantined
+
+          4. SKIP elements with action=skip:
+             - Leave quarantine register entry unchanged
+
+          5. Regenerate DOT diagram for the updated model with grounding legend:
+             - green        = direct_evidence
+             - amber        = supported_inference
+             - red-orange   = logical_implication
+             - red + dashed = quarantined
+
+          Return a JSON object with key "update_summary":
+          - "promoted_count": integer
+          - "excluded_count": integer
+          - "still_quarantined_count": integer
+          - "skipped_count": integer
+          - "promoted_ids": array of QR-IDs promoted
+          - "excluded_ids": array of QR-IDs excluded
+          - "still_quarantined_ids": array of QR-IDs still quarantined
+          - "dot_diagram": updated DOT graph string with grounding legend
+          - "narrative": human-readable summary of all changes made
+        output: "update_summary"
+        timeout: 600
+
+    approval:
+      required: true
+      prompt: |
+        === MODEL UPDATE COMPLETE ===
+
+        The quarantine remediation pass has completed. Here is the summary:
+
+        {{update_summary}}
+
+        Review the changes above:
+          - Promoted elements have been added to the canonical model
+          - Excluded elements have been permanently removed
+          - Still-quarantined elements remain for future remediation
+          - The updated DOT diagram includes a grounding legend
+
+        Reply "done" to accept these changes and close the remediation pass.
+        Or describe any further refinements you would like to apply.
+      default: "done"
+      timeout: 300
