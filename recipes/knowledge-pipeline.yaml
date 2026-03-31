@@ -567,6 +567,66 @@ stages:
         parse_json: true
         timeout: 900
 
+      - id: "verify-reconciliation"
+        agent: "knowledge-designer:grounding-verifier"
+        prompt: |
+          Audit final unified model grounding blocks against evidence pool.
+
+          For direct_evidence: verify non-empty ref and traceable quote.
+          For supported_inference: verify derived_from IDs resolve to direct_evidence.
+          For logical_implication: quarantine any that lack human annotation confirming acceptance.
+
+          Quarantine ungrounded elements, append to quarantine_register, write to quarantine-register.yaml.
+
+          Unified Model:
+          {{final_output.unified_model}}
+
+          Evidence Pool:
+          {{evidence_pool}}
+
+          Return a JSON object with exactly these keys:
+          - audited_count: total elements audited
+          - passed_count: elements that passed verification
+          - quarantined_count: elements quarantined
+          - quarantined_elements: array of quarantined element IDs/names
+          - tier_distribution: {direct_evidence: N, supported_inference: N, logical_implication: N}
+
+          Return ONLY the JSON object.
+        output: "reconciliation_verification"
+        parse_json: true
+        timeout: 600
+
+      - id: "write-reconciliation-dot"
+        agent: "knowledge-designer:sst-reconciler"
+        prompt: |
+          Produce final colour-coded DOT diagram of unified model with grounding tier colours.
+
+          Legend:
+          - Green = direct_evidence
+          - Amber = supported_inference
+          - Red-orange = logical_implication
+          - Red + dashed = quarantined
+          - Double border = modified by feedback loop
+          - Dashed edge = unverified/inferred relationship
+
+          Write to reconciliation-grounding.dot.
+
+          Unified Model:
+          {{final_output.unified_model}}
+
+          Verification Results:
+          {{reconciliation_verification}}
+
+          Return a JSON object with exactly these keys:
+          - dot_path: path where the DOT file was written
+          - node_count: number of nodes in the diagram
+          - edge_count: number of edges in the diagram
+
+          Return ONLY the JSON object.
+        output: "reconciliation_dot_path"
+        parse_json: true
+        timeout: 300
+
     approval:
       required: true
       prompt: |
