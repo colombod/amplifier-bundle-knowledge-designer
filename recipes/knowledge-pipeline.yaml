@@ -104,6 +104,55 @@ stages:
         output: "domain_summary"
         timeout: 600
 
+      - id: "verify-discovery"
+        agent: "knowledge-designer:grounding-verifier"
+        prompt: |
+          Audit the grounding blocks in domain-context.yaml against the discovery
+          interview transcript. The discovery artifacts are in: {{discovery_output_dir}}
+
+          Domain summary from the read-discovery step:
+          {{domain_summary}}
+
+          Perform the following checks:
+          1. For each entity in domain-context.yaml that has a grounding block,
+             verify the block is populated with a valid tier
+             (direct_evidence | supported_inference | logical_implication).
+          2. For grounding blocks with tier: direct_evidence, verify that the
+             sources listed in direct_evidence are traceable to the discovery
+             transcript or domain-brief.md.
+          3. For grounding blocks with tier: supported_inference, check that the
+             derived_from IDs reference entities or facts present in the discovery
+             artifacts.
+          4. Flag all grounding blocks with tier: logical_implication for human
+             review — these require explicit confirmation before advancing to
+             deep SST research.
+          5. Allow a maximum of 2 iteration passes. On each pass, attempt to
+             upgrade any failing grounding block by locating supporting evidence
+             in the discovery artifacts.
+          6. Any element that still fails after 2 iterations must be quarantined:
+             write it to {{discovery_output_dir}}/quarantine-register.yaml with
+             the failure reason and the last evidence checked.
+
+          After completing all checks, write a colour-coded DOT diagram to
+          {{discovery_output_dir}}/discovery-grounding.dot showing the grounding
+          tier for every audited entity:
+            - Green nodes: direct_evidence (fully grounded)
+            - Amber nodes: supported_inference (inferentially grounded)
+            - Red-orange nodes: logical_implication (requires human review)
+            - Red nodes with dashed border: quarantined (grounding failed)
+          Include a legend in the DOT subgraph.
+
+          Return ONLY a JSON object with:
+          - "audited_count": total number of grounding blocks audited
+          - "passed_count": number that passed (direct_evidence or supported_inference)
+          - "quarantined_count": number written to quarantine-register.yaml
+          - "quarantined_elements": array of quarantined element names
+          - "tier_downgrades": array of elements whose tier was downgraded during audit
+          - "dot_path": absolute path to the written discovery-grounding.dot file
+        output: "discovery_verification"
+        parse_json: true
+        timeout: 600
+
     approval:
       required: true
       prompt: |
