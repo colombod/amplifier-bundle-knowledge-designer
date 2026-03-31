@@ -56,6 +56,11 @@
 #   - Three approval gates (domain confirm, D-NN selection, final accept)
 #   - Foreach loop over approved D-NN divergences (max_iterations: 50)
 #
+# v1.3.0 (2026-03-31):
+#   - Phase 3: Add fitness-testing step before Pause 3 (sst-knowledge-expert)
+#   - Update Pause 3 gate prompt to display fitness_report summary
+#   - fitness_report output: structural, reasoning, inference_quality, overall_verdict
+#
 # =============================================================================
 
 name: "knowledge-pipeline"
@@ -635,6 +640,43 @@ stages:
         parse_json: true
         timeout: 300
 
+      - id: "fitness-testing"
+        agent: "knowledge-designer:sst-knowledge-expert"
+        prompt: |
+          Run model fitness tests against the unified SST model produced by the
+          reconciliation step. Test the model across three categories:
+
+          STRUCTURAL: Check for orphaned nodes (nodes with no edges), circular
+          dependencies (directed cycles), and connectivity (all nodes reachable
+          from at least one focal point).
+
+          REASONING: Verify focal-to-boundary paths exist for each focal point,
+          check temporal marker connections are anchored to timelike entities,
+          and validate scope_in coverage (all in-scope entities have at least
+          one edge connecting them to the core model).
+
+          INFERENCE QUALITY: Flag models where direct_evidence ratio falls below
+          50%, flag inference chains exceeding 3 hops (max inference depth > 3),
+          and verify focal point coverage (each focal point has at least one
+          direct_evidence grounding block).
+
+          Unified Model:
+          {{final_output.unified_model}}
+
+          Return ONLY a JSON fitness report with these sections:
+          - "structural": { "orphaned_nodes": [...], "cycles": [...],
+            "connectivity_gaps": [...], "structural_pass": true|false }
+          - "reasoning": { "missing_focal_paths": [...],
+            "unanchored_temporal_markers": [...],
+            "scope_in_gaps": [...], "reasoning_pass": true|false }
+          - "inference_quality": { "direct_evidence_ratio": float,
+            "max_inference_depth": int, "uncovered_focal_points": [...],
+            "quality_pass": true|false }
+          - "overall_verdict": "PASS" | "WARN" | "FAIL"
+          - "recommendation": "accept" | "refine" | "return_to_discovery"
+        output: "fitness_report"
+        timeout: 600
+
     approval:
       required: true
       prompt: |
@@ -650,6 +692,12 @@ stages:
           - The resolution_log to confirm each D-NN was resolved as expected
           - The unresolved list for any outstanding divergences
           - The confidence_assessment narrative
+
+        Model fitness: {{fitness_report.overall_verdict}}
+          Structural: {{fitness_report.structural.structural_pass}}
+          Reasoning: {{fitness_report.reasoning.reasoning_pass}}
+          Inference quality: {{fitness_report.inference_quality.quality_pass}}
+          Recommendation: {{fitness_report.recommendation}}
 
         Approve with "done" to accept the final model.
         Approve with "refine" to request a refinement pass (pipeline will loop).
