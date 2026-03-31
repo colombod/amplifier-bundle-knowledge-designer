@@ -22,7 +22,7 @@ mode:
       - todo
     warn:
       - bash
-  default_action: safe
+  default_action: allow
   allowed_transitions: [validation, disambiguation, domain-exploration]
   allow_clear: true
 ---

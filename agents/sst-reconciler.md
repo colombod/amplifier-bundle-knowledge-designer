@@ -50,7 +50,7 @@ meta:
     downstream consumers depend on.</commentary>
     </example>
 model_role: [reasoning, general]
-tools: []
+tools: [tool-filesystem]
 ---
 
 # SST Reconciler

@@ -86,16 +86,14 @@ steps:
 
       Produce a draft SST model as JSON with:
 
-      "entity_classifications": Each entity classified with an SST type:
-        - System, Sub-system, Component, Element, Environment
-        Include rationale for each classification.
+      "entity_classifications": Each entity classified with an SST γ(3,4) type:
+        - Event, Thing, or Concept
+        Include rationale for each classification. Use ?- prefix for uncertain nodes.
 
-      "vsm_structure": Viable System Model recursive structure showing
-        Systems 1-5 mapping where applicable.
+      "edges": Relationships between entities with SST edge types and semantic strings.
+        Include a natural-language semantic string for each edge.
 
-      "system_boundaries": System-environment boundary definitions.
-
-      "variety_assessments": Preliminary requisite variety analysis.
+      "uncertainty_register": Nodes or edges marked ?- with reason for uncertainty.
 
       "draft_dot": A DOT-format graph string representing the draft SST model.
         Mark all nodes and edges as draft quality. Use a "draft" attribute or

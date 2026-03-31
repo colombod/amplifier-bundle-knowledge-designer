@@ -103,12 +103,12 @@ stages:
           Domain Topic: {{domain_topic}}
 
           Produce a prescriptive SST model as JSON with:
-          - "entity_classifications": each entity with its SST type assignment
-            (System, Sub-system, Component, Element, Environment)
-          - "vsm_structure": Viable System Model recursive structure
-          - "system_boundaries": system-environment boundary definitions
-          - "variety_assessments": requisite variety analysis per system level
-          - "regulatory_mechanisms": identified regulatory/control mechanisms
+          - "entity_classifications": each entity with its SST γ(3,4) type assignment
+            (Event, Thing, or Concept) with rationale for each decision
+          - "edges": relationships between entities with SST edge types and semantic strings
+          - "uncertainty_register": nodes or edges with ?- prefix where classification is uncertain
+          - "constraint_violations": any γ(3,4) hard-error constraint violations (must be zero for a valid model)
+          - "modeling_notes": rationale for non-obvious or disputed classification decisions
 
           Return ONLY the structured JSON model.
         output: "prescriptive_model"
@@ -129,11 +129,13 @@ stages:
           Existing Structures (if provided): {{existing_structures}}
 
           Produce a diagnostic analysis as JSON with:
-          - "constraint_violations": SST constraints that are violated
-          - "misclassifications": entities likely misclassified in existing structures
-          - "variety_imbalances": where requisite variety is not met
-          - "regulatory_gaps": missing or broken regulatory mechanisms
+          - "constraint_violations": γ(3,4) constraints violated (cite the specific rule for each)
+          - "misclassifications": entities likely misclassified against the γ(3,4) type system
+            (current type, proposed type, rule citation)
+          - "edge_semantic_violations": edges missing semantic strings or using wrong edge types
+          - "provenance_gaps": nodes or edges without traceable grounding
           - "dnn_candidates": preliminary D-NN (Divergence-Needs-Negotiation) candidates
+            (each with: label, prescriptive_view, diagnostic_view, severity: high|medium|low)
 
           Return ONLY the structured JSON analysis.
         output: "diagnostic_analysis"

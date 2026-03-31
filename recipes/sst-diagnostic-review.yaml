@@ -73,13 +73,17 @@ steps:
          - The likely correct SST classification
          - Reasoning for the reclassification
 
-      3. "variety_imbalances": Where Ashby's Law of Requisite Variety is not met.
-         For each imbalance:
-         - The system level affected
-         - Nature of the variety mismatch
-         - Likely consequences
+      3. "edge_semantic_violations": Edges missing semantic strings or using only
+         generic edge-type labels without natural-language descriptions.
+         For each violation:
+         - The edge in question (from → to)
+         - The missing or inadequate semantic string
+         - The γ(3,4) rule violated
 
-      4. "regulatory_gaps": Missing or dysfunctional regulatory mechanisms.
+      4. "provenance_gaps": Nodes or edges without traceable grounding.
+         For each gap:
+         - The element missing provenance
+         - What grounding evidence would be required
 
       5. "dnn_candidates": Preliminary D-NN (Divergence-Needs-Negotiation)
          candidates — areas where the existing structure conflicts with what
@@ -117,8 +121,8 @@ steps:
       1. VALIDATE each finding:
          - Confirm or challenge each constraint violation
          - Verify misclassification reasoning
-         - Check variety imbalance assessments
-         - Assess regulatory gap identifications
+         - Check edge semantic violation assessments
+         - Assess provenance gap identifications
          For each finding, assign a validation status:
          "confirmed", "challenged", or "needs-more-evidence"
 
@@ -134,8 +138,8 @@ steps:
       "validated_findings": {
         "constraint_violations": [...with validation_status added],
         "misclassifications": [...with validation_status added],
-        "variety_imbalances": [...with validation_status added],
-        "regulatory_gaps": [...with validation_status added]
+        "edge_semantic_violations": [...with validation_status added],
+        "provenance_gaps": [...with validation_status added]
       }
 
       "dnn_register": Formal D-NN register as a JSON array:

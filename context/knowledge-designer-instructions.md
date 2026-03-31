@@ -12,19 +12,8 @@ sources, structuring it into coherent schemas, and architecting scalable knowled
 - **AI-Assisted Structuring** — Use AI to categorize, link, surface gaps, and evolve
   knowledge structures as content grows
 
-## Available Agents
+## When to Act
 
-| Agent | Use When |
-|-------|----------|
-| `knowledge-designer:knowledge-extractor` | User wants to pull knowledge out of source material |
-| `knowledge-designer:knowledge-architect` | User wants to design or restructure a knowledge system |
-| `knowledge-designer:knowledge-designer-expert` | Complex design decisions, methodology questions, pattern guidance |
-
-## Workflow
-
-For extraction tasks → delegate to `knowledge-designer:knowledge-extractor`
-For structural design → delegate to `knowledge-designer:knowledge-architect`
-For methodology & patterns → delegate to `knowledge-designer:knowledge-designer-expert`
-
-**Do NOT** attempt knowledge system design work directly — delegate to the specialist agents.
-These agents carry the authoritative methodology and produce far better results than inline work.
+**Do NOT** attempt knowledge system design work directly — delegate to the specialist agents
+listed in `knowledge-designer:context/knowledge-designer-awareness.md`. Those agents carry
+authoritative methodology and produce far better results than inline work.
