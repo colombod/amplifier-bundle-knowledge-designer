@@ -162,7 +162,7 @@ stages:
         output: "user_decisions"
         timeout: 300
 
-      - id: "targeted-research"
+      - id: "gather-evidence"
         agent: "knowledge-designer:domain-researcher"
         prompt: |
           Gather targeted evidence for quarantined elements based on the
