@@ -56,6 +56,20 @@
 #   - Three approval gates (domain confirm, D-NN selection, final accept)
 #   - Foreach loop over approved D-NN divergences (max_iterations: 50)
 #
+# v1.1.0 (2026-03-31):
+#   - Phase 1: Add grounding verification infrastructure (grounding-verifier agent)
+#   - Add evidence_pool and quarantine_register context variables
+#   - Add capture-evidence-pool step to Stage 1
+#   - Add verify-discovery step to Stage 0
+#   - Add verify-modeling and verify-modeling-pass2 steps to Stage 2
+#   - Add grounding block requirements to Stage 2 modeling prompts
+#
+# v1.2.0 (2026-03-31):
+#   - Phase 2: Extend grounding verification to Stage 4 (reconciliation)
+#   - Add verify-reconciliation step to Stage 4
+#   - Add write-reconciliation-dot step to Stage 4
+#   - Update all three gate prompts with quarantine summaries and DOT paths
+#
 # v1.3.0 (2026-03-31):
 #   - Phase 3: Add fitness-testing step before Pause 3 (sst-knowledge-expert)
 #   - Update Pause 3 gate prompt to display fitness_report summary
@@ -65,7 +79,7 @@
 
 name: "knowledge-pipeline"
 description: "Post-discovery SST automation: reads discovery artifacts, performs deep research, runs dual SST modeling, investigates divergences, and produces a final unified model"
-version: "1.0.0"
+version: "1.3.0"
 tags: ["sst", "domain-modeling", "knowledge-design", "post-discovery", "staged"]
 
 context:
