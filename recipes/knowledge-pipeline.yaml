@@ -675,6 +675,7 @@ stages:
           - "overall_verdict": "PASS" | "WARN" | "FAIL"
           - "recommendation": "accept" | "refine" | "return_to_discovery"
         output: "fitness_report"
+        parse_json: true
         timeout: 600
 
     approval:
