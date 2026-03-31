@@ -249,6 +249,15 @@ stages:
           - "uncertainty_register": array of ?- nodes with rationale
           - "modeling_notes": observations about non-obvious classifications
 
+          Every node and edge in your JSON output MUST include a grounding block:
+          grounding:
+            tier: direct_evidence | supported_inference | logical_implication
+            sources: [{type, ref, quote}]
+            derived_from: []   # for supported_inference only
+            rationale: "..."
+
+          Evidence pool for citation: {{evidence_pool}}
+
           Return ONLY the structured JSON model.
         output: "prescriptive_model"
         parse_json: true
@@ -281,6 +290,15 @@ stages:
               "id" (D-NN-NNN format), "entity", "prescriptive_view", "diagnostic_view",
               "severity" (high/medium/low), "evidence_summary"
           - "structural_gaps": observations about missing entities or relationships
+
+          Every node, edge, and identified issue in your JSON output MUST include a grounding block:
+          grounding:
+            tier: direct_evidence | supported_inference | logical_implication
+            sources: [{type, ref, quote}]
+            derived_from: []   # for supported_inference only
+            rationale: "..."
+
+          Evidence pool for citation: {{evidence_pool}}
 
           Return ONLY the structured JSON analysis.
         output: "diagnostic_analysis"
