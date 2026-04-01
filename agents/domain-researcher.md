@@ -34,7 +34,13 @@ meta:
     <commentary>Local sources first, Perplexity for coverage gaps, always structured output.</commentary>
     </example>
 model_role: [research, general]
-tools: [tool-web, tool-filesystem, tool-search]
+tools:
+  - module: tool-web
+    source: git+https://github.com/microsoft/amplifier-module-tool-web@main
+  - module: tool-filesystem
+    source: git+https://github.com/microsoft/amplifier-module-tool-filesystem@main
+  - module: tool-search
+    source: git+https://github.com/microsoft/amplifier-module-tool-search@main
 ---
 
 # Domain Researcher

@@ -47,7 +47,9 @@ meta:
     entirely missing, empty, or unparseable JSON.</commentary>
     </example>
 model_role: [writing, coding, general]
-tools: [tool-filesystem]
+tools:
+  - module: tool-filesystem
+    source: git+https://github.com/microsoft/amplifier-module-tool-filesystem@main
 ---
 
 # Domain Scribe

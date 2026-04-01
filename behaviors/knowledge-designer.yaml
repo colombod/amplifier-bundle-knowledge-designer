@@ -49,5 +49,3 @@ context:
     # Thin awareness pointers only — heavy docs live in expert agents (context sink pattern)
     - knowledge-designer:context/knowledge-designer-awareness.md
     - knowledge-designer:context/sst-awareness.md
-    # Mode system instructions — loaded from modes bundle
-    - modes:context/modes-instructions.md

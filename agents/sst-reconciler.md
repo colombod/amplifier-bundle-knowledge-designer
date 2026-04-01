@@ -50,7 +50,9 @@ meta:
     downstream consumers depend on.</commentary>
     </example>
 model_role: [reasoning, general]
-tools: [tool-filesystem]
+tools:
+  - module: tool-filesystem
+    source: git+https://github.com/microsoft/amplifier-module-tool-filesystem@main
 ---
 
 # SST Reconciler

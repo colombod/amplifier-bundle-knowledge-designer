@@ -36,7 +36,9 @@ meta:
     are quarantined, not deleted.</commentary>
     </example>
 model_role: [reasoning, critique, general]
-tools: [tool-filesystem]
+tools:
+  - module: tool-filesystem
+    source: git+https://github.com/microsoft/amplifier-module-tool-filesystem@main
 ---
 
 # Grounding Verifier
