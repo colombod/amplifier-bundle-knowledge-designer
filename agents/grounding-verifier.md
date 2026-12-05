@@ -42,6 +42,12 @@ For elements claiming `tier: direct_evidence`:
 - Every source entry MUST have a non-empty `ref` field
 - Every source entry with a non-null `quote` MUST have that quote traceable to the
   `evidence_pool` (i.e., the quoted text must appear in the pool under the referenced ID)
+- Test sufficiency as well as traceability: a selected type/edge **definition**
+  supports a vocabulary claim but does not establish that an **instance** exists.
+  For an occurrence, check the scoped instance witness. For a derived claim,
+  check every required input (including directed prior relationships and local
+  criteria), the rule and its negative case. Do not promote questions, comments,
+  or general approval to evidence.
 
 Failures: empty `sources`, missing `ref`, quote not found in `evidence_pool`.
 
@@ -52,15 +58,20 @@ For elements claiming `tier: supported_inference`:
 - `derived_from` MUST be non-empty and contain **at least 2** element IDs
 - Every ID in `derived_from` MUST resolve to an element whose tier is `direct_evidence`
   — chaining `supported_inference` from another `supported_inference` is **not allowed**
+- An `input:<id>` resolves outside the target graph. Require a linked reviewed
+  answer (`grounding.evidence_note`), its original selected record and the
+  independently checked record quote in the research pool. Check the cited
+  pin, directed endpoints, rule and **all** required inputs; do not count a
+  raw row and its projection as independent evidence of the same fact.
 
 Failures: empty `derived_from`, fewer than 2 IDs, any ID resolving to a non-`direct_evidence` element.
 
 ### Rule 4 — `logical_implication` Tier
 
-Elements claiming `tier: logical_implication` are **auto-flagged for human review**. No
-further structural checks are applied. These elements are included in the `verified_dot`
-output with a `human_review_required: true` flag and rendered in the logical_implication
-colour (`#FF8C00`).
+Elements claiming `tier: logical_implication` require an element-specific
+`human_annotation`; quarantine them if it is absent. Approving the model or
+reviewing an interview note is not such an annotation. Render admitted logical
+implications in the logical_implication colour (`#FF8C00`).
 
 ## Feedback Loop (iteration=1)
 

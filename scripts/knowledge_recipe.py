@@ -131,9 +131,112 @@ def filter_model(model, blocked):
             return graph(model), removed
 
 
-def validate_grounding(model, evidence):
+def record_quote(entry):
+    """An addressable quote of the selected native record, not the curator's interpretation."""
+    return json.dumps(entry["record"], ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+
+
+def interview_input(companion, target):
+    """Keep the export lossless. Index usable selections separately; never coerce a gap into support."""
+    result = {"companion": companion, "target": target, "issues": [], "answers": {}}
+    if companion is None:
+        return result
+    object_(companion, "evidence_companion")
+    require(companion.get("format") == "interview-evidence/v1", "unsupported evidence_companion format")
+    require(type(companion.get("revision")) is int and companion["revision"] >= 0,
+            "missing or invalid evidence revision")
+    require("derivation" in companion, "missing derivation (null for scratch)")
+    base = companion["derivation"]
+    if base is not None:
+        source = object_(object_(base, "derivation").get("source"), "pinned source")
+        text(source.get("id"), "source pin ID")
+        require(type(source.get("revision")) is int and source["revision"] >= 0, "missing source revision")
+        require(base.get("target_domain") == target, "derived target does not match handoff domain")
+
+    seen = {}
+    for ident, note in indexed(companion.get("evidence_notes")).items():
+        require(note.get("status") == "accepted", f"{ident}: export reviewed notes only")
+        kind = note.get("kind")
+        require(kind in ("question", "comment", "answer"), f"{ident}: unknown note kind")
+        text(note.get("text"), "reviewed note text")
+        entries = indexed(note.get("evidence"))
+        selected = array(note.get("selection"), "selection")
+        require(selected and len(set(selected)) == len(selected) and set(selected) == entries.keys(),
+                f"{ident}: selected IDs do not match exported evidence records")
+        reasons = []
+        if kind != "answer":
+            reasons.append(f"{kind} is feedback, not an answer")
+        if not target or note.get("target_domain") != target:
+            reasons.append("no matching target domain")
+        for eid, entry in entries.items():
+            require(eid not in seen or seen[eid] == entry, f"{eid}: conflicting snapshots for one evidence ID")
+            seen[eid] = entry
+            record = object_(entry.get("record"), "selected record")
+            origin = object_(entry.get("origin"), "record origin")
+            text(origin.get("id"), "origin ID")
+            if (entry.get("kind") not in ("raw", "node", "edge") or
+                    entry.get("layer") not in ("working", "source-dialect", "sst", "sample") or
+                    origin.get("kind") not in ("notebook", "checkpoint") or
+                    type(origin.get("revision")) is not int or origin["revision"] < 0):
+                reasons.append(f"{eid}: unknown record kind or scope")
+            if entry.get("kind") == "edge":
+                for key in ("from", "to"):
+                    text(record.get(key), f"{eid}: directed endpoint {key}")
+                if "endpoints" in entry:
+                    require(all(entry["endpoints"][key]["id"] == record[key] for key in ("from", "to")),
+                            f"{eid}: endpoint snapshot disagrees with native edge")
+            if origin.get("kind") == "checkpoint" and (
+                    base is None or (origin["id"], origin["revision"]) != (source["id"], source["revision"])):
+                reasons.append(f"{eid}: origin is not the selected source pin; confirm inherited lineage")
+            if (entry.get("artifact") or {}).get("example") is True:
+                reasons.append(f"{eid}: example, not an observed instance")
+        required = array(note.get("required_inputs", []), "required_inputs")
+        if base and kind == "answer":
+            if not (note.get("rule") and note.get("counterexample") and required and
+                    any(e["origin"]["kind"] == "checkpoint" for e in entries.values())):
+                reasons.append("derived answer lacks a prior selection, rule, required inputs or negative case")
+        needs = set()
+        for item in required:
+            ids = array(item.get("evidence_ids"), "required input evidence_ids")
+            require(set(ids) <= entries.keys(), f"{ident}: unknown required input reference")
+            status = item.get("status")
+            if status != "witnessed" or not ids:
+                reasons.append(f"{item.get('name')}: {status or 'unknown'} or missing witness")
+            match = item.get("match")
+            if match is not None:
+                eid = match.get("evidence_id")
+                require(eid in ids, f"{ident}: match references an uncited selection")
+                entry = entries[eid]
+                fields = entry["record"].get("fields", entry["record"] if entry["kind"] == "raw" else {})
+                field = match.get("field")
+                expected = match.get("equals")
+                actual = fields.get(field) if isinstance(fields, dict) else None
+                same_type = type(actual) is type(expected) or (
+                    type(actual) in (int, float) and type(expected) in (int, float))
+                if (not isinstance(fields, dict) or field not in fields or "equals" not in match or
+                        not same_type or actual != expected or item.get("match_result") != "matched"):
+                    reasons.append(f"{item.get('name')}: field match unavailable or contradicted")
+            needs.update(ids)
+        if note.get("coverage") != ("witnessed" if required else "not_assessed"):
+            reasons.append("coverage partial or unknown")
+        if reasons:
+            result["issues"].append({"note_id": ident, "reasons": reasons})
+        else:
+            result["answers"][ident] = {
+                "required": sorted("input:" + i for i in needs),
+                "quotes": {"input:" + i: record_quote(entry) for i, entry in entries.items()}}
+    return result
+
+
+def context_input(path):
+    context = object_(load(path), "domain-context.yaml")
+    return interview_input(context.get("evidence_companion"), context.get("domain"))
+
+
+def validate_grounding(model, evidence, inputs=None):
     elements = indexed(model["nodes"] + model["edges"])
     pool = {}
+    companion = (inputs or {}).get("companion")
     for source in array(evidence, "evidence_pool"):
         pool.setdefault(source["ref"], []).append(source["quote"])
     for element in elements.values():
@@ -142,19 +245,35 @@ def validate_grounding(model, evidence):
         require(tier in ("direct_evidence", "supported_inference", "logical_implication"),
                 "invalid grounding tier")
         text(grounding.get("rationale"), "grounding rationale")
+        note_id = grounding.get("evidence_note") if companion is not None else None
+        answer = (inputs or {}).get("answers", {}).get(note_id)
+        if note_id is not None:
+            require(answer is not None, "unknown, incomplete or non-answer evidence note")
+            if companion["derivation"] is not None:
+                require(tier == "supported_inference", "a derived answer is not direct evidence")
         if tier == "direct_evidence":
             sources = array(grounding.get("sources"), "sources")
             require(bool(sources), "direct evidence requires sources")
             for source in sources:
                 text(source.get("ref"), "source ref")
                 text(source.get("quote"), "source quote")
+                if companion is not None and source["ref"].startswith("input:"):
+                    require(answer and source["quote"] in answer["quotes"].get(source["ref"], ""),
+                            "input quote not from selected reviewed answer")
                 require(any(source["quote"] in quote for quote in pool.get(source["ref"], [])),
                         "direct-evidence quote absent from evidence pool")
+            if answer:
+                linked = {s["ref"] for s in sources} & answer["quotes"].keys()
+                require(linked and set(answer["required"]) <= linked, "missing selected direct evidence input")
         elif tier == "supported_inference":
             refs = array(grounding.get("derived_from"), "derived_from")
             require(len(set(refs)) >= 2, "inference requires two direct-evidence IDs")
-            require(all(x in elements and elements[x]["grounding"]["tier"] == "direct_evidence"
+            require(all((x in elements and elements[x]["grounding"]["tier"] == "direct_evidence") or
+                        (answer and x in answer["quotes"] and answer["quotes"][x] in pool.get(x, []))
                         for x in refs), "inference must resolve to direct evidence")
+            if answer:
+                require(set(answer["required"]) <= set(refs), "missing required evidence input")
+                require(bool(set(answer["quotes"]) & set(refs)), "note must reference selected evidence")
         else:
             # General model approval is not an element-specific grounding annotation.
             text(grounding.get("human_annotation"), "logical implication human annotation")
@@ -260,7 +379,7 @@ def append_quarantine(register, entries):
     return register
 
 
-def filtered_output(output, register, evidence):
+def filtered_output(output, register, evidence, inputs=None):
     output = deepcopy(output)
     blocked = [x["element_id"] for x in register if x["status"] in ("quarantined", "excluded")]
     model, removed = filter_model(output["unified_model"], blocked)
@@ -268,7 +387,10 @@ def filtered_output(output, register, evidence):
                 "element": x, "failure_reason": "Quarantined ID, incident edge or grounding dependency"}
                for kind, x in removed if x["id"] not in blocked]
     append_quarantine(register, entries)
-    validate_grounding(model, evidence)
+    if (inputs or {}).get("companion") is not None:
+        require(not any(x["id"].startswith("input:") for x in model["nodes"] + model["edges"]),
+                "input: IDs belong to the evidence layer, not the target graph")
+    validate_grounding(model, evidence, inputs)
     output["unified_model"] = model
     # Never retain an agent-generated graph string that could reintroduce blocked nodes.
     output["verified_dot"] = dot(model)
@@ -284,7 +406,9 @@ def candidate(root, name, output, register, evidence, canonical_paths):
     preview_dot = scoped(root, name + ".dot")
     require(not ({target, preview_dot} & {Path(x) for x in canonical_paths.values()}),
             "candidate paths must not alias canonical inputs")
-    output = filtered_output(output, register, evidence)
+    context_path = Path(canonical_paths["domain_context_path"])
+    inputs = context_input(context_path) if context_path.exists() else None
+    output = filtered_output(output, register, evidence, inputs)
     targets = [Path(value) for value in canonical_paths.values()]
     payload = {"model": output, "quarantine_register": register, "evidence_pool": evidence,
                "paths": canonical_paths, "input_hashes": {str(p): digest(p) for p in targets}}
@@ -306,7 +430,9 @@ def publish(root, preview, message):
     payload = load(path)
     for name, old_hash in payload["input_hashes"].items():
         require(digest(scoped(root, name)) == old_hash, "canonical input changed since review")
-    output = filtered_output(payload["model"], payload["quarantine_register"], payload["evidence_pool"])
+    context_path = scoped(root, payload["paths"]["domain_context_path"])
+    inputs = context_input(context_path) if context_path.exists() else None
+    output = filtered_output(payload["model"], payload["quarantine_register"], payload["evidence_pool"], inputs)
     for record in output.get("divergence_register", []):
         if record["status"] == "investigating":
             text(record.get("verdict_evidence"), "D-NN verdict evidence")
@@ -409,6 +535,22 @@ def main(env):
     root = Path(text(env.get("SST_DIR"), "discovery_output_dir")).expanduser().resolve()
     action = env["SST_ACTION"]
     data = lambda name: json.loads(env[name])
+    if action in ("validate-companion", "verify-companion"):
+        raw = env["SST_COMPANION"]
+        companion = None if raw == "" else object_(json.loads(raw), "evidence_companion")
+        reviewed = interview_input(companion, data("SST_HANDOFF")["domain"])
+        if action == "verify-companion":
+            context = object_(load(scoped(root, "domain-context.yaml")), "domain-context.yaml")
+            # Handoff comparison uses JSON encoding: a changed true is not the integer 1.
+            require(("evidence_companion" in context) == (companion is not None) and
+                    json.dumps(context.get("evidence_companion"), sort_keys=True) == json.dumps(companion, sort_keys=True),
+                    "scribe lost or changed evidence_companion; correct discovery before modeling")
+            require(context.get("domain") == reviewed["target"] or not reviewed["target"],
+                    "scribe changed target domain")
+            return {"preserved": True, "issues": reviewed["issues"]}
+        return reviewed
+    if action == "read-input-evidence":
+        return context_input(scoped(root, "domain-context.yaml"))
     if action == "select":
         return select_divergences(data("SST_CANDIDATES"), env["SST_MESSAGE"])
     if action == "decisions":
@@ -416,6 +558,9 @@ def main(env):
     if action == "load-refinement":
         return refinement_inputs(root, env)
     if action == "prepare-pipeline":
+        require(json.dumps(context_input(scoped(root, "domain-context.yaml")), sort_keys=True) ==
+                json.dumps(data("SST_INPUT_EVIDENCE"), sort_keys=True),
+                "discovery input evidence changed since domain review")
         output = data("SST_OUTPUT")
         check_divergences(data("SST_DIVERGENCES"), output["divergence_register"], data("SST_SELECTED"))
         check_audit(data("SST_FINAL_AUDIT"), output["unified_model"])

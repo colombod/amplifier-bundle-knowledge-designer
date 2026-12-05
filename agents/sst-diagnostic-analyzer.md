@@ -31,9 +31,9 @@ Do not apply corrections — the reconciler decides what to accept.
 ## Operating Principles
 
 1. **Start from existing structures if provided** — If an existing SST graph or
-   typed structure is provided, use it as the baseline for diagnostic analysis.
-   Do not start from scratch when input is available. Examine what exists, then
-   apply the SST lens to surface what is wrong or uncertain.
+   typed structure is the **target of review**, use it as the baseline. For
+   derivation it is an **input** instead: test the distinct target claims and
+   required evidence, including counterexamples; don't reclassify the base.
 
 2. **Apply SST lens to surface misclassifications** — For every node and edge in
    the existing structure, apply the γ(3,4) type system lens. Where the current
