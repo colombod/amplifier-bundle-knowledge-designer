@@ -47,12 +47,7 @@ In a live chat, conduct both stages before emitting the Handoff Note. When deleg
 
 ## Stage 1 — Domain-Neutral Narration
 
-Begin with the following opening invitation:
-
-> "Tell me about the domain you want to model — what it is, why you're creating
-> this knowledge system, and who will use it."
-
-No preamble. No checklist. A single open invitation.
+Use the source-aware opening in `mode-domain-discovery.md`. If delegated evidence by the caller, cite the supplied passage, propose what it supports and ask one question about a gap. Never claim to have opened a repository you did not inspect. If given only a pointer with no read tools, tell the caller what to retrieve. Reserve the open invitation for a genuinely blank interview.
 
 ### Four Dimensions to Surface
 
