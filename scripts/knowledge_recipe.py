@@ -207,7 +207,7 @@ def interview_input(companion, target):
                 eid = match.get("evidence_id")
                 require(eid in ids, f"{ident}: match references an uncited selection")
                 entry = entries[eid]
-                fields = entry["record"].get("fields", entry["record"] if entry["kind"] == "raw" else {})
+                fields = entry["record"] if entry["layer"] == "sample" else entry["record"].get("fields", {})
                 field = match.get("field")
                 expected = match.get("equals")
                 actual = fields.get(field) if isinstance(fields, dict) else None

@@ -188,6 +188,28 @@ class StagedRecipeTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ValueError, 'direct evidence'):
             k.filtered_output(model, [], evidence[1:], ctx)
 
+    def test_match_field_bag_uses_layer_not_a_column_name_or_record_kind(self):
+        cases = [
+            ('sample', {'exit': 0, 'fields': 'ordinary sample column'}, 'exit', 0, True),
+            ('sample', {'exit': 0, 'fields': 'ordinary sample column'}, 'fields', 'ordinary sample column', True),
+            ('source-dialect', {'id': 'w1', 'fields': {'exit': 0}}, 'exit', 0, True),
+            ('source-dialect', {'id': 'w1', 'label': 'test'}, 'label', 'test', False),
+        ]
+        for layer, record, field, expected, usable in cases:
+            with self.subTest(layer=layer, field=field):
+                handoff, companion = interview_fixture(False)
+                note = companion['evidence_notes'][0]
+                companion['evidence_notes'] = [note]
+                raw = note['evidence'][0]
+                raw.update(layer=layer, record=record)
+                note.update(coverage='witnessed', required_inputs=[
+                    dict(name='check', detail='Compare the native evidence field.', status='witnessed',
+                         evidence_ids=[raw['id']], match_result='matched',
+                         match=dict(evidence_id=raw['id'], field=field, equals=expected))])
+                outcome = k.interview_input(companion, handoff['domain'])
+                self.assertEqual('a' in outcome['answers'], usable)
+                self.assertEqual(bool(outcome['issues']), not usable)
+
     def test_incomplete_selections_remain_visible_but_cannot_ground_derived_claim(self):
         target, original = interview_fixture(True)
         for problem in ('coverage', 'field', 'null', 'target', 'pin', 'example', 'unknown-kind', 'unknown-status'):
