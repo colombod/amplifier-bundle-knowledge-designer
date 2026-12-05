@@ -49,6 +49,8 @@ In a live chat, conduct both stages before emitting the Handoff Note. When deleg
 
 Use the source-aware opening in `mode-domain-discovery.md`. If delegated evidence by the caller, cite the supplied passage, propose what it supports and ask one question about a gap. Never claim to have opened a repository you did not inspect. If given only a pointer with no read tools, tell the caller what to retrieve. Reserve the open invitation for a genuinely blank interview.
 
+Help choose from-scratch or derived discovery, not just “new or diagnostic review.” In the derived route, keep the pinned prior dialect separate from the new target domain and its decision question. Ask about a selected prior relationship as readily as a node, and the target-local evidence needed to interpret it. Return selections, review status, the user's words, rule and negative case separately from the target handoff. A schema example is not an observed occurrence.
+
 ### Four Dimensions to Surface
 
 Work through natural conversation to populate all four dimensions:
@@ -153,8 +155,10 @@ HANDOFF_NOTE:
 }
 ```
 
-The domain-scribe will reject a Handoff Note with missing fields. Do not produce
-partial output.
+The domain-scribe will reject a Handoff Note with missing or extra fields.
+Pass any reviewed selections separately as `evidence_companion`; never lose a
+selected edge because `relationships` has no evidence slot. Follow the
+companion contract in the mode context. Without selections the legacy note alone suffices.
 
 ---
 

@@ -112,6 +112,9 @@ stages:
           rationale,grounding}; edges: {id,from,to,edge_type:ST0|ST1|ST2|ST3,
           semantic_label,grounding}. Every element needs stable ID and grounding
           {tier,sources:[{type,ref,quote}],derived_from:[],rationale}.
+          Domain context and any selected evidence: {{refinement_inputs.domain_context}}
+          Preserve grounding.evidence_note and input:<id> anchors, including a
+          prior relationship if required. Do not copy evidence into the target graph.
           Apply SST γ(3,4): same-type ST0; e→e ST1; e→e/e→t/t→t ST2;
           target-c ST3. Supported inference requires TWO direct-evidence anchors.
           Never promote skip/exclude entries, silently resolve D-NNs, or invent
@@ -126,6 +129,7 @@ stages:
         agent: knowledge-designer:grounding-verifier
         prompt: |
           Iteration 1: audit the actual producer candidate, ALL nodes and edges.
+          Target question and any pinned evidence: {{refinement_inputs.domain_context}}
           Candidate: {{proposed_refinement.unified_model}}
           Evidence: {{refinement_research.evidence_pool}}
           Decisions: {{user_decisions}}
@@ -142,6 +146,8 @@ stages:
         agent: knowledge-designer:sst-reconciler
         prompt: |
           ONE real producer correction attempt between audit passes. Correct
+          for this target question and selected evidence: {{refinement_inputs.domain_context}}.
+          Preserve input:<id> anchors and their grounding.evidence_note. Repair
           failed grounding using the evidence; preserve IDs/types, D-NN claims
           and unrelated baseline elements. Never fabricate evidence/annotations.
           Producer candidate: {{proposed_refinement}}
@@ -160,6 +166,7 @@ stages:
         prompt: |
           Iteration 2: re-audit ALL ACTUAL corrected nodes and edges, not the old
           candidate or feedback alone. Use the same strict grounding tier rules.
+          Target and selected inputs: {{refinement_inputs.domain_context}}
           Corrected: {{corrected_refinement.unified_model}}
           Pass 1 feedback: {{refinement_verification_pass1}}
           Evidence: {{refinement_research.evidence_pool}}

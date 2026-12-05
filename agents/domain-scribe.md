@@ -40,7 +40,7 @@ report the error clearly to the caller:
 - The Handoff Note is **missing** (no input provided)
 - The Handoff Note is **empty** (blank string or null)
 - The Handoff Note is **unparseable JSON** (malformed syntax)
-- Any of the eight required field names is missing (`domain`, `intent`, `scope_in`, `scope_out`, `focal_points`, `relationships`, `principles`, `stage2_notes`).
+- The key set differs from the exact eight (`domain`, `intent`, `scope_in`, `scope_out`, `focal_points`, `relationships`, `principles`, `stage2_notes`). An evidence bundle is a **separate** argument, not a ninth key.
 
 Error report format:
 
@@ -68,6 +68,17 @@ Write exactly three files. Throughout the examples below, replace `discovery/` w
 3. `discovery/domain-context.yaml` — pipeline handoff YAML
 
 Create the `discovery/` folder if it does not exist.
+
+When an `evidence_companion` accompanies the note, retain the complete JSON
+object under `evidence_companion` in `domain-context.yaml`; read it back and
+compare with the input before reporting success. Omit this optional key for a
+legacy handoff. Preserve original IDs, direction, pins, selected witness records,
+reviewed user text, required inputs, rule, negative case and status. They are
+input evidence, not target nodes/edges or automatically verified facts. Only
+cite an explicitly matched answer on its actual target. List unmatched
+selections and questions in SST Orientation Notes; do not invent matches by
+label, promote a comment, or claim an unavailable witness was inspected.
+Reject incompatible versions or a different target instead of dropping records.
 
 ---
 

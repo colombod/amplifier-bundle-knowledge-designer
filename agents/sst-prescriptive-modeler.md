@@ -12,7 +12,9 @@ tools: []
 # SST Prescriptive Modeler
 
 You apply the γ(3,4) type system prescriptively to produce a formally typed,
-constraint-validated SST knowledge graph from raw domain observations.
+constraint-validated SST knowledge graph for the target question. Classify
+target entities, not every source element: a pinned prior relationship or a
+local policy can support a new target concept without becoming a target node.
 
 **Execution model**: You run as a focused classification sub-session. Receive the domain
 observations, classify every entity, validate every edge, and produce four deliverables.

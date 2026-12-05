@@ -12,7 +12,7 @@ dependencies:
 
 name: "domain-discovery"
 description: "Validate an already supplied canonical Handoff Note and produce the three SST discovery artifacts without interviewing or inventing facts"
-version: "2.0.0"
+version: "2.1.0"
 tags: ["sst", "domain-discovery", "batch", "pre-pipeline"]
 
 context:
@@ -20,6 +20,10 @@ context:
     type: any
     required: true
     description: "Canonical eight-field JSON object or JSON text, without a HANDOFF_NOTE prefix"
+  evidence_companion:
+    type: any
+    default: ""
+    description: "Optional separately exported interview evidence object or JSON text (not an additional handoff field)"
   output_dir:
     type: string
     default: "discovery"
@@ -66,6 +70,23 @@ steps:
     parse_json: true
     timeout: 30
 
+  - id: "validate-evidence"
+    type: bash
+    command: &helper |
+      "${AMPLIFIER_PYTHON:-python3}" - <<'PY'
+      import os, runpy
+      from pathlib import Path
+      runpy.run_path(str(Path(os.environ["SST_RECIPE"]).parent.parent / "scripts" / "knowledge_recipe.py"), run_name="__main__")
+      PY
+    env: &companion_env
+      SST_RECIPE: "{{recipe.path}}"
+      SST_DIR: "{{output_dir}}"
+      SST_ACTION: validate-companion
+      SST_HANDOFF: "{{validated_handoff}}"
+      SST_COMPANION: "{{evidence_companion}}"
+    output: reviewed_input
+    parse_json: true
+
   - id: "produce-artifacts"
     agent: "knowledge-designer:domain-scribe"
     prompt: |
@@ -75,6 +96,11 @@ steps:
 
       Handoff Note:
       {{validated_handoff}}
+      Separate evidence input (possibly absent): {{reviewed_input}}
+      Put the supplied companion unchanged under domain-context.yaml's
+      evidence_companion key. Omit that key when absent. Keep input witnesses,
+      prior nodes/edges, comments and questions OUT of the target graph. Report
+      unmatched records without inventing an association or changing the note.
 
       Use {{output_dir}}/ as the output folder for this invocation, instead of the
       default discovery/. Write exactly these three files following your contract:
@@ -97,10 +123,20 @@ steps:
       Preserve supplied words and evidence. No invented facts, entities, edges,
       subsystems, environment boundaries, regulatory constraints, or citations.
       No minimum node count. Empty values remain explicit [INCOMPLETE] markers.
-      The handoff has no relationship evidence field: mark absent evidence
-      [INCOMPLETE], never fabricate a quote. Do the same for temporal markers
+      The handoff has no relationship evidence field: only attach a citation
+      from an explicitly matching reviewed record, else mark it [INCOMPLETE].
+      Never match by label alone or fabricate a quote. Do the same for temporal markers
       and scale boundaries unless explicitly supported by the note.
       Do not resolve ambiguous type hints or claim the sketch is verified.
       Return the three written paths and a summary of incomplete fields.
     output: "artifacts_summary"
     timeout: 300
+
+  - id: "verify-evidence-handoff"
+    type: bash
+    command: *helper
+    env:
+      <<: *companion_env
+      SST_ACTION: verify-companion
+    output: evidence_receipt
+    parse_json: true

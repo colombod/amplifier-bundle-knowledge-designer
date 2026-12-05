@@ -16,6 +16,12 @@ This context file governs agent behavior during the **Domain Discovery** mode �
 
 Domain Discovery is a two-stage dialogue. In Stage 1, the agent listens neutrally, avoiding all SST vocabulary, surfacing four dimensions of the domain through open conversation. In Stage 2, the agent reintroduces SST concepts — but only as questions, never as assertions. The output is a structured Handoff Note passed to the domain-scribe for document production.
 
+### Choosing the starting point
+
+Ask what the target model should let the user decide. A **from-scratch** interview can start with their account, a document, or selected sample rows/cells. No repository or existing model is required. A **derived** interview starts a distinct target: identify the selected base and immutable revision, vocabulary/layer and selected node IDs or edge IDs (source → label → destination). The base is read-only; using a prior layer does not require collecting its raw inputs again. Respect source inclusions/exclusions; don't expand a selected edge to the entire base. The user may mix prior model selections, local sources, and interview evidence.
+
+Ask one question at a time. “What does this selection tell us about the target?” Capture the user's comment, answer or clarification against that selection. Keep a question, rejected proposal or missing witness visible as such, not as an accepted fact. For a proposed mapping, ask which inputs are required, which rule joins them, and for one counterexample. Distinguish a dialect's definition, an observed instance and a rule that would derive a new claim. Do not infer that an instance exists just because its type or relation is defined.
+
 ---
 
 ## Tool Access Policy
@@ -146,6 +152,8 @@ At the end of Stage 2, the agent produces a structured Handoff Note for the doma
 ```
 
 All 8 fields are required. The domain-scribe will reject a Handoff Note with missing fields.
+
+**Selected evidence travels separately.** Pass the `export_evidence` object (if available) as `evidence_companion`, alongside `handoff_note`. With no Smart Tool, use the same plain JSON shape: `format: "interview-evidence/v1"`, integer `revision`, `derivation: null` for scratch or `{target_domain, source:{id,revision,name}}` for a pinned base, and `evidence_notes`. Use stable scoped IDs and never make up a revision, record, or review. Each reviewed note has `id`, `target_domain`, `kind` (`comment`, `question`, or `answer`), `text`, `status: "accepted"` (accepted *as that kind*), `selection` (IDs), and `evidence` (the same IDs with `kind: raw|node|edge`, `layer`, `origin:{kind:notebook|checkpoint,id,revision}`, and the native `record`, including directed `from`/`to` for edges). Preserve every producer field, including lineage and vocabulary. For a derived answer include `rule`, `counterexample` and `required_inputs:[{name,status,evidence_ids,detail}]`; statuses are `witnessed`, `missing`, `ambiguous`, `contradicted`. If supplied, keep the exact field `match` and `match_result`. Coverage is `not_assessed` without requirements, `partial` for an open requirement, else `witnessed`. A question accepted for follow-up is still a question. Leave pending/rejected proposals out of the reviewed export and report them as such; do not advance the interview to manufacture a complete answer. If a record can't be matched, show it to the user, don't invent a target edge.
 
 ---
 

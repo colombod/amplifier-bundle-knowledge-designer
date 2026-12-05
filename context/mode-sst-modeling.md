@@ -63,8 +63,8 @@ The following table lists constraint violations that are hard errors in SST Mode
 | Hard Error | Constraints Violated | Description |
 |---|---|---|
 | `Thing → LEADS_TO → Thing` | C2 | LEADS_TO connects Events, not Things. Things do not lead to other Things. |
-| `Thing → EXPRESSES → Thing` | C4, C5 | EXPRESSES requires the source to be an Event or Concept. Things do not express other Things. |
-| `Concept → CONTAINS → Event` | C3, C6 | CONTAINS is valid for Thing→Thing or Concept→Concept relationships. A Concept cannot contain an Event. |
+| `Thing → EXPRESSES → Thing` | C4 | EXPRESSES targets a Concept; the source can be an Event, Thing, or Concept. |
+| `Concept → CONTAINS → Event` | C3 | CONTAINS permits Event→Event, Event→Thing, or Thing→Thing. Concepts cannot contain. |
 | Edge without semantic label | Rule 4 | Every edge must carry a semantic string. An edge with no semantic label is structurally incomplete. |
 | Node with no type and no `?-` marker | Rule 1 | A node that has neither an explicit type nor a `?-` prefix is an unaddressed gap — a hard error. |
 
