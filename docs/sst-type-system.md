@@ -223,7 +223,7 @@ The following patterns are the most frequent classification errors when applying
 | "Dog" (species concept) given a CONTAINS edge pointing to "Animal" (parent concept) | CONTAINS | EXPRESSES or NEAR | Apply C3/C6: Concepts cannot CONTAIN. Sub-classification of concepts uses EXPRESSES (c→c) or NEAR for similarity. |
 | A tool's name property modelled as an EXPRESSES edge to a Thing (the name string as an artifact) | EXPRESSES → Thing | EXPRESSES → Concept | Apply C4: EXPRESSES targets Concepts. A name is a concept (label/attribute), not a Thing. |
 | "Mark's appearance" classified as a Thing because it is about a physical entity | Thing (t) | Event (e) or Concept (c) | Mark's appearance is a *series of events expressing observations of descriptive concepts* (Burgess). The observations are events; the descriptive qualities are concepts. |
-| A session containing a LEADS_TO edge from session (Thing) to tool_call (Event) | LEADS_TO: Thing → Event | CONTAINS: Thing → Event | Sessions are Things (persistent artifacts). Their relationship to tool calls is CONTAINS (membership), not LEADS_TO (causal sequence). |
+| A session run described as causing a tool execution merely because the execution is part of it | LEADS_TO: Event → Event | CONTAINS: Event → Event | Model part–whole membership, not causation. If modeling persisted records instead, a session log (Thing) contains a tool-call record (Thing). |
 
 ---
 

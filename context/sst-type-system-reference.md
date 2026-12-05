@@ -47,7 +47,7 @@
 | "Happiness" (abstract quality) | Event (e) | Concept (c) | The experience is the event; happiness itself is the concept (C4). |
 | Thing→Thing dependency | LEADS_TO | CONTAINS or NEAR | Apply C2: LEADS_TO is Events-only. File↔library = CONTAINS. |
 | Concept sub-classifying Concept | CONTAINS | EXPRESSES or NEAR | Apply C3/C6: Concepts cannot contain. Use EXPRESSES (c→c) instead. |
-| Session→tool_call relationship | LEADS_TO | CONTAINS | Sessions are Things (persistent). Their link to tool calls is CONTAINS. |
+| Session run → tool-call execution (part of the run) | LEADS_TO | CONTAINS | Both are Events: the run contains the execution. A saved session log and its entries are Things; do not confuse records with executions. |
 
 ## Disambiguation
 

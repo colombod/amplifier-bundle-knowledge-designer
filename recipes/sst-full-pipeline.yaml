@@ -32,7 +32,9 @@
 #     into a sub-recipe and use foreach+parallel over a dispatch list.
 #   - The approval gate after Stage 3 lets the user review the D-NN divergence
 #     register and select which divergences to investigate. Approve with a JSON
-#     array of D-NN IDs (e.g. ["D-NN-001","D-NN-003"]) or "all".
+#     array of D-NN IDs (e.g. ["D-NN-001","D-NN-003"]), "all", or "none".
+#     Blank approvals select none, NEVER all. Unknown IDs fail before investigation.
+#   - Requires python3 on PATH for input and deterministic selection validation.
 #
 # =============================================================================
 # CHANGELOG
@@ -46,15 +48,29 @@
 #
 # =============================================================================
 
+schema_version: 2
+dependencies:
+  - source: "git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer.yaml"
+    kind: bundle
+    required_agents:
+      - "knowledge-designer:domain-researcher"
+      - "knowledge-designer:sst-prescriptive-modeler"
+      - "knowledge-designer:sst-diagnostic-analyzer"
+      - "knowledge-designer:sst-reconciler"
+      - "knowledge-designer:sst-constraint-investigator"
+
 name: "sst-full-pipeline"
 description: "Full Parallax-style SST domain modeling pipeline with research, dual-lens analysis, reconciliation, approval-gated constraint investigation, and final unified model"
-version: "1.0.0"
+version: "1.1.0"
 tags: ["sst", "domain-modeling", "parallax", "knowledge-design", "staged"]
 
 context:
-  domain_topic: ""            # Required: domain topic to model
+  domain_topic:
+    type: string
+    required: true
+    description: "Nonblank domain topic or supplied discovery context to model"
   existing_structures: ""     # Optional: existing knowledge structures for diagnostic lens
-  _approval_message: "all"    # Runtime: set by approval gate (user's D-NN selection)
+  _approval_message: ""       # Runtime: only explicit "all" selects every D-NN
 
 stages:
   # ---------------------------------------------------------------------------
@@ -62,6 +78,18 @@ stages:
   # ---------------------------------------------------------------------------
   - name: "research"
     steps:
+      - id: "validate-input"
+        type: bash
+        env:
+          DOMAIN_TOPIC: "{{domain_topic}}"
+        command: |
+          python3 - <<'PY'
+          import os
+          if not os.environ["DOMAIN_TOPIC"].strip():
+              raise ValueError("domain_topic must be nonblank")
+          print("Input validated")
+          PY
+        timeout: 30
       - id: "deep-research"
         agent: "knowledge-designer:domain-researcher"
         prompt: |
@@ -182,10 +210,15 @@ stages:
         timeout: 900
     approval:
       required: true
+      when: "after_stage"
       prompt: |
         === INITIAL RECONCILIATION COMPLETE ===
 
-        The convergence DOT graph and D-NN divergence register have been produced.
+        Convergence DOT:
+        {{reconciliation_pass_1.convergence_dot}}
+
+        D-NN divergence register:
+        {{reconciliation_pass_1.divergence_register}}
 
         Review the D-NN divergence register and decide which divergences to
         investigate in depth via constraint investigation.
@@ -193,6 +226,9 @@ stages:
         To approve, include your selection as the approval message:
           - A JSON array of D-NN IDs: ["D-NN-001", "D-NN-003", "D-NN-005"]
           - Or the word "all" to investigate every divergence
+          - Or "none" / [] to defer every divergence (a blank message also selects none)
+          - Comma- or space-separated IDs are also accepted
+        Unknown IDs or invalid selections fail before any investigation.
 
         Approve to proceed with constraint investigation.
         Deny to stop the pipeline here.
@@ -205,22 +241,42 @@ stages:
   - name: "constraint-investigation"
     steps:
       - id: "select-divergences"
-        agent: "knowledge-designer:sst-reconciler"
-        prompt: |
-          Filter the divergence register based on the user's approval selection.
-
-          Full Divergence Register:
-          {{reconciliation_pass_1.divergence_register}}
-
-          User Selection: {{_approval_message}}
-
-          Rules:
-          - If the selection is "all" or empty, return the ENTIRE divergence register
-          - If the selection is a JSON array of D-NN IDs (e.g. ["D-NN-001"]),
-            return ONLY the entries whose "id" matches one of those IDs
-          - If the selection is a comma-separated list, parse and match similarly
-
-          Return ONLY a JSON array of the selected D-NN records. No commentary.
+        type: bash
+        env:
+          DIVERGENCE_REGISTER: "{{reconciliation_pass_1.divergence_register}}"
+          USER_SELECTION: "{{_approval_message}}"
+        command: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          register = json.loads(os.environ["DIVERGENCE_REGISTER"])
+          if not isinstance(register, list):
+              raise ValueError("divergence_register must be an array")
+          ids = []
+          for record in register:
+              if (not isinstance(record, dict) or not isinstance(record.get("id"), str)
+                      or not record["id"].strip() or record["id"] in ids):
+                  raise ValueError("Each divergence must have a unique nonblank id")
+              ids.append(record["id"])
+          selection = os.environ["USER_SELECTION"].strip()
+          if selection.lower() == "all":
+              selected = register
+          elif selection.lower() in ("", "none"):
+              selected = []
+          else:
+              requested = (json.loads(selection) if selection.startswith("[")
+                           else re.split(r"[\s,]+", selection))
+              if not isinstance(requested, list) or any(not isinstance(x, str) for x in requested):
+                  raise ValueError("Select all, none, or an array/list of D-NN IDs")
+              unknown = set(requested) - set(ids)
+              if unknown:
+                  raise ValueError("Unknown D-NN IDs: " + ", ".join(sorted(unknown)))
+              selected = [record for record in register if record["id"] in requested]
+          if len(selected) > 50:
+              raise ValueError("Select at most 50 divergences per run; none were investigated")
+          print(json.dumps(selected))
+          PY
         output: "approved_divergences"
         parse_json: true
         timeout: 300
@@ -247,6 +303,7 @@ stages:
           1. Root cause of the divergence
           2. Which lens (prescriptive or diagnostic) is more accurate and why
           3. Recommended resolution with justification
+             Cite the specific gamma(3,4) rules and supporting domain evidence.
           4. Confidence level (high/medium/low) in the verdict
           5. Impact on the overall SST model if this resolution is adopted
 
@@ -272,6 +329,12 @@ stages:
           Initial Convergence DOT:
           {{reconciliation_pass_1.convergence_dot}}
 
+          Complete Divergence Register (including deferred items):
+          {{reconciliation_pass_1.divergence_register}}
+
+          Selected Divergences:
+          {{approved_divergences}}
+
           Investigation Verdicts:
           {{investigation_verdicts}}
 
@@ -286,11 +349,17 @@ stages:
           Produce the final output as a JSON object with:
 
           "unified_model": The complete, unified SST model with all entity
-          classifications resolved based on investigation verdicts.
+          classifications resolved only where supported by evidence and verdicts.
+          Preserve both views of uninvestigated or unresolved divergences; keep
+          them deferred in "unresolved", never silently declare them resolved.
 
           "verified_dot": Updated DOT graph incorporating all resolutions.
           Nodes should reflect final SST types. Edges should show verified
           relationships. Annotate formerly-divergent elements.
+          The legacy key name "verified_dot" is not proof of verification.
+          Retain uncertainty markers and draft status while issues remain.
+          Follow the SST renderer's mandatory legend, Event/Thing/Concept
+          shapes, typed edges, and domain-specific semantic strings.
 
           "resolution_log": Array of objects summarizing each D-NN resolution:
           { "dnn_id", "resolution", "confidence", "impact" }

@@ -8,15 +8,8 @@ mode:
       - read_file
       - glob
       - grep
-      - load_skill
-      - delegate
-      - dot_graph
       - web_search
-      - perplexity_research
-      - recipes
-      - todo
-    warn:
-      - bash
+      - web_fetch
   default_action: block
   allowed_transitions: [sst-modeling, disambiguation]
   allow_clear: true
@@ -24,7 +17,7 @@ mode:
 
 VALIDATION MODE: You are in the Audit phase — READ ONLY.
 
-You inspect artifacts. You **never modify them**. Modification during audit invalidates the audit. If corrections are needed, record them in the findings report and return to the appropriate upstream mode.
+Inspect the supplied artifacts without modifying them. Return findings in the chat, not in a file. If a required source is unavailable, report the audit as incomplete rather than verified. Leave corrections to the appropriate upstream mode.
 
 ## Inspection Checklist (All Categories Required)
 

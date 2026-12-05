@@ -1,0 +1,11 @@
+bundle:
+  name: knowledge-designer-unified
+  display_name: SST Knowledge Designer
+  version: 0.2.0
+  description: Curate domain evidence and build reviewed Semantic Spacetime models in Unified.
+includes:
+  - bundle: git+https://github.com/microsoft/amplifier-foundation@main#subdirectory=bundles/anchors
+  - bundle: knowledge-designer-unified:behaviors/knowledge-designer
+context:
+  include:
+    - knowledge-designer:context/knowledge-designer-instructions.md

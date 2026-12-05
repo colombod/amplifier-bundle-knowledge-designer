@@ -11,18 +11,14 @@ mode:
       - web_search
       - web_fetch
       - load_skill
-      - LSP
       - delegate
-      - perplexity_research
-      - dot_graph
       - recipes
-      - todo
     warn:
       - bash
       - write_file
       - edit_file
       - apply_patch
-  default_action: warn
+  default_action: block
   allowed_transitions: [sst-modeling, domain-discovery]
   allow_clear: true
 ---
@@ -54,7 +50,7 @@ Prepend `[DRAFT]` to all section headings or use inline `draft:` labels. Every o
 Exit condition (all must hold):
 1. Key entities identified (even if marked `?-`)
 2. Candidate relationships sketched
-3. Primary sources (Perplexity, local files) consulted
+3. In-scope primary sources consulted, with citations or workspace file references
 4. Draft outputs produced and labeled
 
 Transition is **explicit** — the user or orchestrating agent must confirm the move to `sst-modeling`.

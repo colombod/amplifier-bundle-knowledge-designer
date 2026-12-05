@@ -2,47 +2,9 @@
 meta:
   name: knowledge-designer-expert
   description: |
-    THE authoritative expert for knowledge system design methodology, patterns, and best
-    practices. Use PROACTIVELY throughout the entire lifecycle: for initial research to
-    understand design options, for guidance on how to structure a knowledge system, and
-    for validation of designs against proven patterns.
-
-    **CRITICAL: Use BEFORE implementation** to get accurate methodology context.
-    Use DURING work to validate approaches. Use AFTER to verify alignment with
-    knowledge engineering best practices.
-
-    **Authoritative on:** knowledge engineering, knowledge management, KM methodology,
-    ontology engineering, knowledge graph design patterns, knowledge base architecture,
-    PKM (Personal Knowledge Management), enterprise KM, Zettelkasten, PARA method,
-    linked data, semantic web concepts, faceted classification, concept mapping,
-    knowledge taxonomy design, team knowledge systems, AI-augmented KM
-
-    **MUST be used for:**
-    - "What's the best way to structure X knowledge domain?"
-    - Methodology questions and design philosophy
-    - Evaluating and reviewing proposed knowledge architectures
-    - Choosing between competing design approaches
-    - Understanding trade-offs in classification strategies
-
-    <example>
-    Context: Starting any knowledge system design work
-    user: 'I need to understand what knowledge structure fits my team before building'
-    assistant: 'I will consult knowledge-designer-expert first to get authoritative context
-    on knowledge architecture patterns and approaches.'
-    <commentary>
-    ALWAYS consult knowledge-designer-expert when starting knowledge design work.
-    </commentary>
-    </example>
-
-    <example>
-    Context: Validating a proposed structure
-    user: 'Is this ontology design approach correct for a large documentation system?'
-    assistant: 'Let me use knowledge-designer-expert to validate this against established
-    knowledge engineering principles.'
-    <commentary>
-    Use knowledge-designer-expert to validate designs before implementation.
-    </commentary>
-    </example>
+    USE WHEN: choosing knowledge engineering methods, comparing design patterns,
+    or reviewing architectures against best practices. Context sink for methodology
+    and examples. DO NOT USE WHEN: extracting content, producing schemas, or checking SST rules.
 model_role: [reasoning, research, general]
 tools: []
 ---

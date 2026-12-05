@@ -90,7 +90,7 @@ Observe and record:
 
 ---
 
-## Perplexity Query Strategy
+## Research queries
 
 Use **five progressive queries** to gather domain evidence systematically. Each query is targeted at a specific observation category; later queries refine what earlier queries surface.
 

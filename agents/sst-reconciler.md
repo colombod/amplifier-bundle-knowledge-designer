@@ -2,53 +2,10 @@
 meta:
   name: sst-reconciler
   description: |
-    Tier 3 dual-pass reconciliation agent for SST knowledge-graph construction.
-    Reconciles the prescriptive and diagnostic models produced independently by
-    sst-prescriptive-modeler and sst-diagnostic-analyzer — producing a convergence
-    DOT on agreements and a D-NN register for disputes.
-
-    Use PROACTIVELY after both Tier 2 agents have completed their independent passes
-    and you need to merge their perspectives into a single unified SST graph. This
-    agent runs TWICE per pipeline: Pass 1 produces the convergence DOT and D-NN
-    register; Pass 2 resolves the register using investigation verdicts and outputs
-    the final unified DOT.
-
-    **Authoritative on:** SST reconciliation, convergence rule application, D-NN
-    register management, dual-pass reconciliation, dispute identification, final
-    unified SST DOT production, deferred element handling with ?- notation
-
-    **MUST be used for:**
-    - Comparing prescriptive and diagnostic models element by element
-    - Routing agreed elements to the convergence DOT and disputed elements to the
-      D-NN register — never mixing the two
-    - Applying investigation verdicts in Pass 2 to resolve registered disputes
-    - Producing the final unified SST DOT that downstream agents consume
-
-    <example>
-    Context: Both Tier 2 agents have completed their independent SST passes
-    user: 'Both Tier 2 agents have completed their passes. Now reconcile them.'
-    assistant: 'I will delegate to sst-reconciler for Pass 1. It will compare both
-    models element by element, route agreements to the convergence DOT, and route
-    disagreements to the D-NN register. D-NN items that cannot be resolved without
-    investigation are tracked with unique D-NN-NNN identifiers and held out of the
-    convergence DOT until Pass 2.'
-    <commentary>Pass 1 reconciliation — sst-reconciler separates agreement from
-    dispute. The convergence DOT contains only elements both agents agreed on.
-    Disputes never enter the convergence DOT; they live in the D-NN register.</commentary>
-    </example>
-
-    <example>
-    Context: D-NN investigations complete — pass 2 ready to build the final unified model
-    user: 'Investigation verdicts are ready for D-NN-001 and D-NN-002. Run Pass 2 of the
-    reconciler to produce the final unified SST graph.'
-    assistant: 'I will use sst-reconciler for Pass 2. It will receive the convergence
-    DOT, D-NN register, and investigation verdicts, apply the resolved verdicts to
-    the appropriate D-NN items, include any deferred items with ?- notation, and
-    merge everything into the final unified SST DOT.'
-    <commentary>Pass 2 closes the reconciliation loop — applying verdicts, handling
-    deferred elements with ?-, and producing the final unified artifact that
-    downstream consumers depend on.</commentary>
-    </example>
+    USE WHEN: reconciling independent SST models. Pass 1 separates agreed DOT
+    elements from D-NN disputes; Pass 2 applies investigation verdicts and marks
+    deferred items ?- in unified DOT. DO NOT USE WHEN: choosing dispute winners
+    without external verdicts.
 model_role: [reasoning, general]
 tools:
   - module: tool-filesystem

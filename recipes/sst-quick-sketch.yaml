@@ -33,23 +33,54 @@
 #
 # =============================================================================
 
+schema_version: 2
+dependencies:
+  - source: "git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer.yaml"
+    kind: bundle
+    required_agents:
+      - "knowledge-designer:domain-researcher"
+      - "knowledge-designer:sst-prescriptive-modeler"
+
 name: "sst-quick-sketch"
 description: "Simple two-step prescriptive-only SST sketch with optional domain research"
-version: "1.0.0"
+version: "1.1.0"
 tags: ["sst", "domain-modeling", "quick", "prescriptive", "draft"]
 
 context:
-  domain_topic: ""           # Required: domain topic to model
-  run_research: "false"      # Optional: set to "true" to run domain research first
+  domain_topic:
+    type: string
+    required: true
+    description: "Nonblank domain topic or supplied domain facts to sketch"
+  run_research:
+    type: string
+    default: "false"
+    enum: ["true", "false"]
+  research_observations: {}  # Defined even when optional research is skipped
 
 steps:
+  # python3 on PATH is required; reject blank input and mistyped branch controls.
+  - id: "validate-input"
+    type: bash
+    env:
+      DOMAIN_TOPIC: "{{domain_topic}}"
+      RUN_RESEARCH: "{{run_research}}"
+    command: |
+      python3 - <<'PY'
+      import os
+      if not os.environ["DOMAIN_TOPIC"].strip():
+          raise ValueError("domain_topic must be nonblank")
+      if os.environ["RUN_RESEARCH"] not in ("true", "false"):
+          raise ValueError("run_research must be the string 'true' or 'false'")
+      print("Input validated")
+      PY
+    timeout: 30
   # ---------------------------------------------------------------------------
   # Step 1 (conditional): Domain Research
   # Only runs if run_research is "true". Otherwise skipped, and the prescriptive
   # modeler receives domain_topic directly without research observations.
   # ---------------------------------------------------------------------------
   - id: "optional-research"
-    condition: "{{run_research}} == 'true'"
+    condition: "'{{run_research}}' == 'true'"
     agent: "knowledge-designer:domain-researcher"
     prompt: |
       Perform domain research on the following topic:
@@ -81,8 +112,9 @@ steps:
       Domain Topic: {{domain_topic}}
       Research Observations (if available): {{research_observations}}
 
-      If research observations are empty or unavailable, work directly from
-      the domain topic using your own knowledge of the domain.
+      If research observations are empty, work from the supplied domain topic.
+      Distinguish supplied facts from tentative hypotheses; mark unsupported
+      details as uncertain rather than presenting invented facts or citations.
 
       Produce a draft SST model as JSON with:
 
@@ -98,6 +130,8 @@ steps:
       "draft_dot": A DOT-format graph string representing the draft SST model.
         Mark all nodes and edges as draft quality. Use a "draft" attribute or
         comment to indicate this is preliminary.
+        Follow sst-dot-renderer.md: Event=ellipse, Thing=box, Concept=dashed
+        hexagon; use the mandatory SST legend and typed semantic edge labels.
 
       "confidence_notes": Areas of uncertainty and what deeper analysis
         (e.g. the full pipeline) would clarify.

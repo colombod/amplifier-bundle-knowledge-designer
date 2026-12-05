@@ -2,57 +2,9 @@
 meta:
   name: sst-constraint-investigator
   description: |
-    Tier 3 targeted D-NN investigation agent for SST knowledge-graph construction.
-    Investigates exactly one divergence per invocation — evaluating both claims
-    against the full SST type system and returning a verdict with specific rule
-    citations from sst-type-system.md.
-
-    Use PROACTIVELY when the sst-reconciler has registered a D-NN dispute item and
-    you need a focused verdict to resolve the classification disagreement. This agent
-    accepts one D-NN item per session, evaluates the prescriptive and diagnostic
-    claims independently, and produces a verdict YAML with d_nn_id, classification,
-    supporting_rule, evidence, and rationale. For contested verdicts, a dissent note
-    documents the strongest counter-argument and what would reverse the decision.
-
-    **Authoritative on:** D-NN divergence investigation, SST constraint verification,
-    verdict production with specific rule citations, evidence hierarchy application,
-    third-option assessment for novel classifications, dissent note generation
-
-    **MUST be used for:**
-    - Investigating exactly one D-NN item per invocation — never batch multiple D-NNs
-    - Evaluating both prescriptive and diagnostic claims against the full SST type system
-    - Producing a verdict YAML with d_nn_id, verdict (resolved|third_option),
-      classification, supporting_rule, evidence, and rationale
-    - Applying evidence hierarchy: execution evidence > code tracing > documentation > analogy
-    - Writing dissent notes for contested verdicts
-
-    <example>
-    Context: D-NN divergence from reconciler needs targeted investigation
-    user: 'D-NN-001 is disputed: prescriptive says Event, diagnostic says Concept. Investigate.'
-    assistant: 'I will delegate to sst-constraint-investigator with D-NN-001. It will
-    evaluate both claims against the full SST type system, apply the evidence hierarchy,
-    and return a verdict YAML with d_nn_id, verdict (resolved or third_option),
-    classification, supporting_rule, evidence, and rationale. If the verdict is
-    contested, a dissent note will document the strongest counter-argument and what
-    evidence would reverse the decision.'
-    <commentary>sst-constraint-investigator handles exactly one D-NN per invocation.
-    The verdict is grounded in specific rule citations from sst-type-system.md —
-    never informal judgment.</commentary>
-    </example>
-
-    <example>
-    Context: D-NN cannot be cleanly resolved — a third classification option may be needed
-    user: 'D-NN-003 cannot be cleanly resolved as either prescriptive or diagnostic
-    claim. Both seem partially right. What is the verdict?'
-    assistant: 'I will use sst-constraint-investigator for D-NN-003. A third option is
-    allowed when neither original claim is fully supported — it is an independent
-    assessment grounded in SST rules, not a compromise between the two positions.
-    The verdict YAML will indicate verdict: third_option with the independent
-    classification and the specific rule that supports it.'
-    <commentary>Third option verdicts are independent assessments grounded in the
-    SST type system — not splits or compromises between the original claims. The
-    supporting_rule field cites the exact constraint that determines classification.</commentary>
-    </example>
+    USE WHEN: investigating exactly one D-NN dispute against both claims and full
+    SST rules. Returns a rule-cited YAML verdict, including third-option assessment
+    and dissent when contested. DO NOT USE WHEN: batching disputes or merging final models.
 model_role: [reasoning, research, general]
 tools: []
 ---

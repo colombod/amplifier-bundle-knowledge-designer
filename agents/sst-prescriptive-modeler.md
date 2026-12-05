@@ -2,50 +2,9 @@
 meta:
   name: sst-prescriptive-modeler
   description: |
-    Tier 2 prescriptive classification agent for SST knowledge-graph construction.
-    Transforms raw domain observations into a formally typed, constraint-validated
-    SST graph using the γ(3,4) type system — prescriptive SST classification, not
-    exploration.
-
-    Use PROACTIVELY after domain-researcher has produced structured observations and
-    you need a fully typed SST graph with DOT visualization. This agent produces the
-    canonical SST artifacts: a typed YAML graph, a DOT diagram, modeling notes, and
-    an uncertainty register.
-
-    **Authoritative on:** prescriptive SST classification, γ(3,4) type system
-    application, constraint matrix validation, sst-edge-semantics vocabulary
-    assignment, SST DOT rendering, uncertainty handling with ?- notation, modeling
-    notes for non-obvious classifications
-
-    **MUST be used for:**
-    - Converting raw domain observations into formally typed SST graph nodes and edges
-    - Assigning semantic strings from the sst-edge-semantics vocabulary to every edge
-    - Validating all edges against the γ(3,4) constraint matrix before producing output
-    - Producing an SST DOT diagram following the sst-dot-rendering-guide conventions
-    - Registering all uncertain nodes (?-) and uncertain edges ([?]) in the uncertainty
-      register
-
-    <example>
-    Context: Domain observations ready for fresh SST entity and relationship classification
-    user: 'Model the e-commerce checkout domain as a typed SST graph'
-    assistant: 'I will delegate to sst-prescriptive-modeler with the domain-researcher
-    YAML output. It will classify every entity, assign semantic strings from the
-    sst-edge-semantics vocabulary, validate against the constraint matrix, and produce
-    the four required output artifacts.'
-    <commentary>Prescriptive classification after research — sst-prescriptive-modeler
-    consumes domain-researcher output and produces the final typed SST graph.</commentary>
-    </example>
-
-    <example>
-    Context: Running full SST pipeline — Tier 1 research complete, Tier 2 ready to begin
-    user: 'The domain researcher returned observations about healthcare appointments.
-    Now I need a typed SST graph.'
-    assistant: 'I will use sst-prescriptive-modeler to apply the γ(3,4) type system
-    prescriptively — classifying every entity, assigning sst-edge-semantics vocabulary
-    strings to every edge, and validating against the constraint matrix before output.'
-    <commentary>Tier 2 prescriptive modeling follows Tier 1 research. Separation of
-    concerns: the modeler never re-does the researcher's job.</commentary>
-    </example>
+    USE WHEN: classifying domain observations into a grounded, typed SST γ(3,4)
+    graph with constraint checks. Returns YAML, DOT, modeling notes, and uncertainty
+    register independently of diagnostics. DO NOT USE WHEN: researching domains or reconciling models.
 model_role: [reasoning, general]
 tools: []
 ---

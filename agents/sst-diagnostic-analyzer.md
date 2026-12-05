@@ -2,55 +2,9 @@
 meta:
   name: sst-diagnostic-analyzer
   description: |
-    Tier 2 diagnostic analysis agent for SST knowledge-graph review.
-    Examines existing SST structures, surfaces misclassifications, and flags
-    constraint violations — producing an independent diagnostic perspective
-    that feeds the downstream reconciler.
-
-    Use PROACTIVELY when you have an existing SST graph (from any source) and
-    need a second, independent opinion that surfaces misclassifications and
-    constraint violations before reconciliation. This agent produces a diagnostic
-    DOT diagram, a findings report, a constraint violations list, and D-NN
-    candidates for reconciler review.
-
-    **Authoritative on:** diagnostic SST analysis, misclassification detection,
-    constraint violation flagging with specific rule references, D-NN candidate
-    identification, independent SST lens application to existing structures
-
-    **MUST be used for:**
-    - Examining existing SST structures and surfacing misclassifications
-    - Flagging every constraint violation with the specific rule it violates
-    - Producing an independent diagnostic view (do NOT consult the prescriptive
-      modeler — independence is required for meaningful reconciliation)
-    - Identifying D-NN candidates where disagreement between modeler and
-      diagnostic analyzer is expected or likely
-    - Proposing corrections without applying them — the reconciler decides
-
-    <example>
-    Context: Parallel Tier 2 analysis — prescriptive model needs independent SST review
-    user: 'Review this SST graph from the prescriptive modeler for misclassifications'
-    assistant: 'I will delegate to sst-diagnostic-analyzer with the existing SST
-    graph. It will apply the SST lens independently, surface any misclassifications
-    with original/proposed type and rule evidence, flag all constraint violations,
-    and return four deliverables including the diagnostic DOT diagram and D-NN
-    candidates.'
-    <commentary>Diagnostic analysis after prescriptive modeling — sst-diagnostic-analyzer
-    examines the existing structure independently and surfaces misclassifications
-    without consulting or incorporating the prescriptive modeler's reasoning.</commentary>
-    </example>
-
-    <example>
-    Context: Running full SST pipeline — both Tier 2 agents complete their independent passes
-    user: 'The prescriptive modeler produced a typed SST graph. Now I need an
-    independent diagnostic check before reconciliation.'
-    assistant: 'I will use sst-diagnostic-analyzer to apply the SST lens to the
-    existing structures, flag every constraint violation with its specific rule,
-    propose corrections for the reconciler, and identify D-NN candidates where
-    genuine disagreement exists between the two perspectives.'
-    <commentary>Diagnostic analysis is a separate, independent pass — it never
-    peeks at the prescriptive modeler's reasoning to preserve the integrity of
-    the reconciler's comparison.</commentary>
-    </example>
+    USE WHEN: independently auditing an SST structure for misclassifications and
+    rule violations. Returns diagnostic DOT, findings, violations, and D-NN
+    candidates without consulting prescriptive reasoning. DO NOT USE WHEN: applying fixes or reconciling.
 model_role: [reasoning, research, general]
 tools: []
 ---

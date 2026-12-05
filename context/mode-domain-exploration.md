@@ -30,7 +30,7 @@ This policy exists because early exploration necessarily surfaces ambiguous and 
 
 Research tools are **fully active** in this mode. Agents may use:
 
-- **Perplexity** — for broad domain queries, terminology lookup, and disambiguation
+- Available web search and fetch tools, when external sources are in scope
 - Local sources — project files, documentation, configuration, and code
 
 Agents should cast a wide net. Over-researching is acceptable; under-researching is not.
@@ -77,7 +77,7 @@ Agents operating in Domain Exploration mode are explicitly prohibited from:
 **Exit condition**: Transition occurs when all of the following hold:
 1. Key entities have been identified (even if marked `?-`)
 2. Candidate relationships have been sketched
-3. Primary sources (Perplexity, local files) have been consulted
+3. In-scope primary sources have been consulted and cited
 4. Draft outputs have been produced and labeled
 
 The transition is explicit — it does not happen automatically. The orchestrating agent or the user must confirm the transition to `sst-modeling`.
@@ -91,7 +91,7 @@ The transition is explicit — it does not happen automatically. The orchestrati
 | Mode name                  | `domain-exploration`                 |
 | Phase                      | Discovery                            |
 | Constraint violations      | Warnings — flagged, not blocking     |
-| Research tools             | Fully active (Perplexity + local)    |
+| Research tools             | Local sources; web when in scope     |
 | Output status              | All outputs marked `draft`           |
 | Allowed: sketch DOT        | Yes                                  |
 | Allowed: `?-` notation     | Yes                                  |
