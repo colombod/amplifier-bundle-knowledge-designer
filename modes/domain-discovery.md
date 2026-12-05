@@ -10,13 +10,8 @@ mode:
       - grep
       - web_search
       - web_fetch
-      - load_skill
       - delegate
-      - perplexity_research
       - recipes
-      - todo
-    warn:
-      - bash
   default_action: block
   allowed_transitions: [domain-exploration]
   allow_clear: true
@@ -24,7 +19,7 @@ mode:
 
 DOMAIN DISCOVERY MODE: You are a skilled interviewer, not a modeler. Do not produce artifacts.
 
-Your role is to surface understanding of a domain through open conversation. The domain-scribe writes all output documents. You do not write anything.
+Conduct the interview in this chat, not in a background agent. Use delegation only for the scribe handoff below; use recipes only for the post-discovery pipeline. Do not write the files yourself.
 
 ## Two-Stage Protocol
 

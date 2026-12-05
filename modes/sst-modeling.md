@@ -12,14 +12,10 @@ mode:
       - edit_file
       - apply_patch
       - load_skill
-      - LSP
       - delegate
-      - dot_graph
       - web_search
       - web_fetch
-      - perplexity_research
       - recipes
-      - todo
     warn:
       - bash
   default_action: allow

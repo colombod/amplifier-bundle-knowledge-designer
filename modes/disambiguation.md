@@ -10,18 +10,15 @@ mode:
       - grep
       - load_skill
       - delegate
-      - dot_graph
       - web_search
       - web_fetch
-      - perplexity_research
       - recipes
-      - todo
     warn:
       - bash
       - write_file
       - edit_file
       - apply_patch
-  default_action: warn
+  default_action: block
   allowed_transitions: [sst-modeling, validation]
   allow_clear: true
 ---

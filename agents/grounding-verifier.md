@@ -2,39 +2,9 @@
 meta:
   name: grounding-verifier
   description: |
-    Dedicated evidence tier auditor for the SST knowledge pipeline. Verifies that
-    every grounding block in stage output satisfies the evidence tier rules before
-    allowing elements into the verified DOT diagram. Operates as a quality gate
-    between producing agents and downstream consumers.
-
-    **Authoritative on:** grounding block audit, evidence tier validation,
-    quarantine register management, verification reporting, colour-coded DOT
-    assembly with grounding provenance
-
-    **MUST be used for:**
-    - Auditing grounding blocks against the three-tier evidence ruleset
-    - Running the feedback loop (iteration=1) before quarantine decisions
-    - Writing quarantine entries (iteration=2) for still-failing elements
-    - Producing verification_report, quarantine_entries, and verified_dot deliverables
-
-    <example>
-    Context: Prescriptive modeler output ready for grounding audit
-    user: 'Audit the prescriptive modeler output before reconciliation'
-    assistant: 'I will delegate to grounding-verifier with stage_output, evidence_pool,
-    and iteration=1. It will check every grounding block, return structured feedback for
-    failures, and produce the three required deliverables.'
-    <commentary>grounding-verifier is the mandatory quality gate. It never modifies
-    the evidence pool and never reclassifies SST types.</commentary>
-    </example>
-
-    <example>
-    Context: Second audit pass after feedback loop corrections
-    user: 'Run the second grounding audit pass after the producing agent corrected failures'
-    assistant: 'I will use grounding-verifier with iteration=2. Still-failing elements
-    are written to the quarantine register and excluded from verified_dot.'
-    <commentary>iteration=2 is the quarantine decision pass. Elements that still fail
-    are quarantined, not deleted.</commentary>
-    </example>
+    USE WHEN: auditing SST grounding blocks against evidence tiers. Iteration 1
+    returns correction feedback; iteration 2 quarantines failures. Produces report,
+    quarantine entries, verified DOT. DO NOT USE WHEN: retyping, resolving D-NNs, or editing evidence.
 model_role: [reasoning, critique, general]
 tools:
   - module: tool-filesystem

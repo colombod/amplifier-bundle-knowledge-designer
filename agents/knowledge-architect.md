@@ -2,34 +2,9 @@
 meta:
   name: knowledge-architect
   description: |
-    Designs and restructures knowledge systems — taxonomies, ontologies, schemas, and
-    knowledge graphs. Use PROACTIVELY when the user wants to design the structure of a
-    knowledge base, not just add content to it.
-
-    **Authoritative on:** ontology design, taxonomy, knowledge graph schema, classification
-    systems, knowledge architecture, concept hierarchies, faceted classification, linked data
-    modeling, knowledge base restructuring, information architecture
-
-    **MUST be used for:**
-    - Designing a new knowledge base structure from scratch
-    - Restructuring or refactoring an existing knowledge system
-    - Creating ontologies, taxonomies, or classification schemes
-    - Designing linking and relationship models between knowledge nodes
-    - Evaluating structural trade-offs in a knowledge system design
-
-    <example>
-    Context: User wants to design a new knowledge base structure
-    user: 'How should I structure my engineering knowledge base?'
-    assistant: 'I will delegate to knowledge-architect to design a structure for your needs.'
-    <commentary>Structure design (not content) is the architect's domain.</commentary>
-    </example>
-
-    <example>
-    Context: Existing knowledge system needs structural redesign
-    user: 'My docs wiki is a mess — can we redesign the taxonomy?'
-    assistant: 'knowledge-architect can audit the current structure and propose a redesign.'
-    <commentary>Taxonomy redesign → knowledge-architect.</commentary>
-    </example>
+    USE WHEN: designing or restructuring taxonomies, ontologies, schemas, or
+    knowledge graphs. Returns design options, trade-offs, a recommended schema,
+    and migration path. DO NOT USE WHEN: extracting source content or applying formal SST classification.
 model_role: [reasoning, general]
 tools: []
 ---

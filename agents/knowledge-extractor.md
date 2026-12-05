@@ -2,32 +2,9 @@
 meta:
   name: knowledge-extractor
   description: |
-    Extracts structured knowledge from raw sources — documents, codebases, conversations,
-    URLs, and unstructured text. Use PROACTIVELY when the user wants to pull knowledge out
-    of source material for use in a knowledge base.
-
-    **Authoritative on:** knowledge extraction, entity recognition, concept mapping,
-    source parsing, structured output generation, knowledge harvesting, information architecture
-
-    **MUST be used for:**
-    - Extracting concepts, entities, and relationships from documents
-    - Parsing codebases to surface architectural knowledge
-    - Converting unstructured text to structured knowledge entries
-    - Processing bulk source material into usable knowledge atoms
-
-    <example>
-    Context: User has a document to extract structured knowledge from
-    user: 'Can you extract the key concepts from this architecture doc?'
-    assistant: 'I will delegate to knowledge-extractor to parse this and surface structured knowledge.'
-    <commentary>Source material → structured extraction is the core trigger.</commentary>
-    </example>
-
-    <example>
-    Context: User has bulk source material to mine for recurring patterns
-    user: 'I have 20 support tickets — pull out the common problem patterns'
-    assistant: 'knowledge-extractor will analyze these and produce a structured problem taxonomy.'
-    <commentary>Bulk source material with extraction intent → knowledge-extractor.</commentary>
-    </example>
+    USE WHEN: extracting entities, concepts, facts, and relationships from documents,
+    code, URLs, or supplied text. Returns structured YAML/JSON with provenance,
+    inference labels, and gaps. DO NOT USE WHEN: designing schemas or conducting SST domain research.
 model_role: [research, general]
 tools:
   - module: tool-web

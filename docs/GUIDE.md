@@ -39,7 +39,9 @@ amplifier run --bundle git+https://github.com/colombod/amplifier-bundle-knowledg
 
 ---
 
-## The Three Specialists
+## Three specialists for general knowledge design
+
+For guided SST curation, the modeling agents, modes, recipes, and workspace setup are described in the [main guide](../README.md). The three specialists below also work independently of an SST pipeline.
 
 ### knowledge-extractor
 
@@ -77,7 +79,7 @@ The expert has authoritative knowledge of:
 
 ---
 
-## Bundle Structure
+## General knowledge design files (selected)
 
 ```
 amplifier-bundle-knowledge-designer/
@@ -105,11 +107,10 @@ You can add knowledge design capability to any bundle via the behavior:
 
 ```yaml
 includes:
-  - bundle: git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer
+  - bundle: git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer.yaml
 ```
 
-This adds the three specialist agents and the awareness context to your bundle without
-pulling in the root instructions.
+This adds the general and SST specialists, modes, and recipe capability without replacing your host's root instructions.
 
 ---
 
