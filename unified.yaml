@@ -6,6 +6,13 @@ bundle:
 includes:
   - bundle: git+https://github.com/microsoft/amplifier-foundation@main#subdirectory=bundles/anchors
   - bundle: knowledge-designer-unified:behaviors/knowledge-designer
+# Unified's mention resolver can resolve files, but does not expose the bundle
+# catalog to hooks-mode. Use a stable per-install checkout path for this root only.
+hooks:
+  - module: hooks-mode
+    source: git+https://github.com/microsoft/amplifier-bundle-modes@main#subdirectory=modules/hooks-mode
+    config:
+      search_paths: ["~/.amplifier/bundles/sst-curation-checkout/modes"]
 context:
   include:
     - knowledge-designer:context/knowledge-designer-instructions.md

@@ -15,7 +15,14 @@ For an existing graph, request a diagnostic review instead of a discovery interv
 
 ### Setting up another installation
 
-In Unified, register the checked-out [`unified.yaml`](unified.yaml) as an optional bundle (for example `sst-knowledge-designer`). It composes Anchors with the curation behavior. Create a workspace starter that selects that bundle and instructs it to keep sources, discoveries and approvals specific to one domain. Keep the checkout at its registered path. A submodule alone does not register a bundle or starter in a different installation.
+In the account running Unified, link the repaired checkout once so the starter can find its modes from any domain workspace. From the bundle repository root:
+
+```bash
+mkdir -p ~/.amplifier/bundles
+ln -s "$PWD" ~/.amplifier/bundles/sst-curation-checkout
+```
+
+If that name already exists, verify it points at the intended checkout; do not replace it blindly. Register [`unified.yaml`](unified.yaml) from the checkout as an optional bundle (for example `sst-knowledge-designer`). It composes Anchors with the curation behavior. Create a workspace starter that selects that bundle and instructs it to keep sources, discoveries and approvals specific to one domain. Keep the checkout at its registered path. In a new chat with that starter, `/modes` should include `domain-discovery`. The link exposes the five modes only to roots that select that search path, not to every chat. A submodule alone does not register a bundle or starter in a different installation.
 
 To add only the reusable behavior to an existing Amplifier CLI configuration:
 
