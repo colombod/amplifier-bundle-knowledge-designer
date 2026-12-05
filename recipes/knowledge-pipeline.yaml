@@ -8,7 +8,7 @@ description: "Post-discovery research, independent SST lenses, D-NN investigatio
 version: "1.4.0"
 tags: [sst, domain-modeling, knowledge-design, post-discovery, staged]
 dependencies:
-  - source: git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer.yaml
+  - source: git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/sst-agents.yaml
     kind: behavior
     required_agents:
       - knowledge-designer:domain-researcher

@@ -1,36 +1,14 @@
 bundle:
   name: knowledge-designer-behavior
   version: 0.2.0
-  description: Adds knowledge extraction, design, and AI-assisted structuring agents with interactive pipeline modes
+  description: Interactive SST curation with the shared domain roster, modes, and recipes.
+  namespace_root: ..
 
-# Modes discovers the repository's modes/ directory; Recipes runs the pipelines.
 includes:
+  - bundle: knowledge-designer-behavior:behaviors/sst-agents
   - bundle: git+https://github.com/microsoft/amplifier-bundle-modes@main#subdirectory=behaviors/modes.yaml
   - bundle: git+https://github.com/microsoft/amplifier-bundle-recipes@main#subdirectory=behaviors/recipes.yaml
 
-agents:
-  include:
-    # Original generic knowledge design agents
-    - knowledge-designer:knowledge-extractor
-    - knowledge-designer:knowledge-architect
-    - knowledge-designer:knowledge-designer-expert
-    # Domain research agent (Tier 1)
-    - knowledge-designer:domain-researcher
-    # Domain discovery agents (interactive pre-pipeline)
-    - knowledge-designer:domain-discoverer
-    - knowledge-designer:domain-scribe
-    # SST modeling agents (Tier 2 — parallel)
-    - knowledge-designer:sst-prescriptive-modeler
-    - knowledge-designer:sst-diagnostic-analyzer
-    # SST reconciliation agents (Tier 3)
-    - knowledge-designer:sst-reconciler
-    - knowledge-designer:sst-constraint-investigator
-    # SST expert context sink (Tier 4)
-    - knowledge-designer:sst-knowledge-expert
-    # Grounding quality gate (all pipeline phases)
-    - knowledge-designer:grounding-verifier
-
 context:
   include:
-    # Thin awareness pointers only — heavy docs live in expert agents (context sink pattern)
     - knowledge-designer:context/sst-awareness.md

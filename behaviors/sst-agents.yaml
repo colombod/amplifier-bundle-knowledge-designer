@@ -1,0 +1,20 @@
+# Recipes need the domain agents, not the interactive modes or a second recipe host.
+bundle:
+  name: knowledge-designer
+  version: 0.2.0
+  namespace_root: ..
+  description: Domain curation agent roster shared by interactive hosts and isolated recipes.
+agents:
+  include:
+    - knowledge-designer:knowledge-extractor
+    - knowledge-designer:knowledge-architect
+    - knowledge-designer:knowledge-designer-expert
+    - knowledge-designer:domain-researcher
+    - knowledge-designer:domain-discoverer
+    - knowledge-designer:domain-scribe
+    - knowledge-designer:sst-prescriptive-modeler
+    - knowledge-designer:sst-diagnostic-analyzer
+    - knowledge-designer:sst-reconciler
+    - knowledge-designer:sst-constraint-investigator
+    - knowledge-designer:sst-knowledge-expert
+    - knowledge-designer:grounding-verifier

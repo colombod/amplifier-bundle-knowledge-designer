@@ -13,6 +13,8 @@ Choose **New workspace → SST Knowledge Curation**. Use a separate workspace fo
 
 For an existing graph, request a diagnostic review instead of a discovery interview. For a quick draft, ask for `sst-quick-sketch` with the domain facts and `run_research="false"`. A sketch is not a reviewed model.
 
+For a visual interview, open **Knowledge Creation → open_interview** in Unified’s Smart Tools. Review and revise answers there, paste a small CSV, TSV, or JSON sample, then map two columns to see the proposed graph. Select a node or edge to see its source cells. Export the eight-field handoff and pass it as `handoff_note` to `domain-discovery`. Exporting does **not** run the pipeline or approve a model. The optional Smart Tool runs separately from the bundle; the bundle does not require it. Use synthetic or nonsensitive samples on a shared host: Unified retains app call inputs and results.
+
 ### Setting up another installation
 
 In the account running Unified, link the repaired checkout once so the starter can find its modes from any domain workspace. From the bundle repository root:

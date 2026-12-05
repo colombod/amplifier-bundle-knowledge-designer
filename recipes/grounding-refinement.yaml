@@ -8,7 +8,7 @@ description: "Targeted quarantine evidence gathering, producer correction, re-au
 version: "1.1.0"
 tags: [sst, grounding, quarantine, remediation, staged]
 dependencies:
-  - source: git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer.yaml
+  - source: git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/sst-agents.yaml
     kind: behavior
     required_agents:
       - knowledge-designer:sst-reconciler

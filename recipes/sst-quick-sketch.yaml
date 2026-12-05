@@ -35,8 +35,8 @@
 
 schema_version: 2
 dependencies:
-  - source: "git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/knowledge-designer.yaml"
-    kind: bundle
+  - source: "git+https://github.com/colombod/amplifier-bundle-knowledge-designer@main#subdirectory=behaviors/sst-agents.yaml"
+    kind: behavior
     required_agents:
       - "knowledge-designer:domain-researcher"
       - "knowledge-designer:sst-prescriptive-modeler"
